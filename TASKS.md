@@ -38,12 +38,16 @@
 
 ## Phase 3 — Streaming
 
-- [ ] SSE 엔드포인트 (Flux<ServerSentEvent>)
-- [ ] WebSocket 핸들러
-- [ ] 함수형 라우팅 (RouterFunction)
-- [ ] Sinks.Many 기반 브로드캐스트
-- [ ] Redis Pub/Sub 확장 (다중 인스턴스)
-- [ ] 백프레셔 데모
+- [x] NotificationDto (PublishRequest, NotificationResponse)
+- [x] NotificationService — Sinks.Many.multicast() + Redis Pub/Sub 통합 브로드캐스터
+- [x] NotificationHandler (함수형) — POST /notifications + GET /notifications/sse
+- [x] NotificationRouter — RouterFunction 등록 (article의 어노테이션 방식과 비교 시연)
+- [x] NotificationWebSocketHandler — 양방향 통신 (Mono.zip로 inbound·outbound 합성)
+- [x] WebSocketConfig — SimpleUrlHandlerMapping에 /ws/notifications 매핑
+- [x] BackpressureDemoController — Buffer/Drop/Latest/Error 전략 비교 엔드포인트
+- [x] SecurityConfig — /notifications/**, /ws/**, /demo/** 허용 경로 추가
+- [x] OpenAPI 그룹 확장 (notification, demo)
+- [x] 빌드 + Checkstyle + PMD 통과
 
 ## Phase 4 — Verification & Showcase
 

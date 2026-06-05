@@ -60,6 +60,7 @@ public class ReactiveSecurityConfig {
         .authorizeExchange(exchange -> exchange
             .pathMatchers(HttpMethod.POST, "/auth/**").permitAll()
             .pathMatchers(HttpMethod.GET, "/articles", "/articles/**").permitAll()
+            .pathMatchers("/notifications/**", "/ws/**", "/demo/**").permitAll()
             .pathMatchers(
                 "/swagger-ui.html",
                 "/swagger-ui/**",

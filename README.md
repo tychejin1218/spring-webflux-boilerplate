@@ -79,15 +79,40 @@ src/main/java/com/example/api/
 | JWT WebFilter + ReactiveSecurityContext | `auth/jwt/JwtAuthenticationWebFilter.java` |
 | WebClient + Resilience4j 합성 | `external/client/ExternalApiClient.java` |
 | Reactive Redis Cache-Aside | `common/component/ReactiveRedisComponent.java` |
-| SSE / WebSocket | Phase 3 |
+| Sinks.Many + Redis Pub/Sub 브로드캐스트 | `notification/service/NotificationService.java` |
+| 함수형 라우팅 (RouterFunction) | `notification/router/NotificationRouter.java` |
+| SSE (Flux<ServerSentEvent>) | `notification/handler/NotificationHandler.java` |
+| WebSocket 양방향 | `notification/handler/NotificationWebSocketHandler.java` |
+| 백프레셔 전략 비교 데모 | `demo/controller/BackpressureDemoController.java` |
 | StepVerifier + WebTestClient | Phase 4 |
 
 ## Phase 진행 상태
 
 - [x] Phase 1 — Foundation (R2DBC CRUD)
 - [x] Phase 2 — Security (JWT) · WebClient · Resilience4j · Context Propagation · Redis Cache
-- [ ] Phase 3 — SSE · WebSocket · Backpressure
+- [x] Phase 3 — SSE · WebSocket · Redis Pub/Sub · Backpressure
 - [ ] Phase 4 — Tests · MVC 벤치마크 · ADR
+
+## Phase 3 주요 엔드포인트
+
+```bash
+# 터미널 A — SSE 구독
+curl -N http://localhost:9092/api/notifications/sse
+
+# 터미널 B — 알림 발행 (단일/다중 인스턴스 모두 전파)
+curl -X POST http://localhost:9092/api/notifications \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"실시간 알림 테스트"}'
+
+# 백프레셔 전략별 비교
+curl -N "http://localhost:9092/api/demo/backpressure?strategy=buffer&count=50"
+curl -N "http://localhost:9092/api/demo/backpressure?strategy=drop&count=50"
+curl -N "http://localhost:9092/api/demo/backpressure?strategy=latest&count=50"
+
+# WebSocket (wscat 또는 websocat 필요)
+websocat ws://localhost:9092/api/ws/notifications
+> {"message":"WS로 발행"}
+```
 
 ## Phase 2 주요 엔드포인트
 

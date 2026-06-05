@@ -67,4 +67,30 @@ public class OpenApiConfig {
         .pathsToMatch("/external/**")
         .build();
   }
+
+  /**
+   * 알림 API 그룹 (SSE + WebSocket)
+   *
+   * @return 알림 그룹
+   */
+  @Bean
+  public GroupedOpenApi notificationApi() {
+    return GroupedOpenApi.builder()
+        .group("알림 API")
+        .pathsToMatch("/notifications/**")
+        .build();
+  }
+
+  /**
+   * 데모 API 그룹 (백프레셔 등)
+   *
+   * @return 데모 그룹
+   */
+  @Bean
+  public GroupedOpenApi demoApi() {
+    return GroupedOpenApi.builder()
+        .group("데모 API")
+        .pathsToMatch("/demo/**")
+        .build();
+  }
 }
