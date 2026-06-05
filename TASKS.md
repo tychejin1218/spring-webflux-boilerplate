@@ -21,13 +21,20 @@
 
 ## Phase 2 — Reactive Essentials
 
-- [ ] Spring Security Reactive + JWT 인증 필터
-- [ ] Member 도메인 (로그인 / 회원가입)
-- [ ] WebClient + Resilience4j 적용 (external 패키지)
-- [ ] Reactor Context로 traceId / userId 전파 (ContextHolder)
-- [ ] Blocking 호출 격리 가이드 (SchedulerProvider)
-- [ ] Reactive Redis 캐시 컴포넌트
-- [ ] Validation + WebExchangeBindException 처리 확인
+- [x] ContextHolder (Reactor Context 유틸 — traceId/userId 전파)
+- [x] SchedulerProvider (boundedElastic·parallel 스케줄러 가이드)
+- [x] JwtProperties + JwtProvider (jjwt 0.12.6 기반 토큰 발급/검증)
+- [x] Member 도메인 (Entity, Repository) + Flyway V2 마이그레이션
+- [x] Auth 패키지 (회원가입 + 로그인 + TokenResponse)
+- [x] JwtAuthenticationWebFilter + ReactiveSecurityConfig 갱신 (보호 경로 분리, BCryptPasswordEncoder 빈)
+- [x] ReactiveRedisComponent (Cache-Aside 패턴, JSON 직렬화, 장애 격리)
+- [x] RedisKeys enum (패턴 + TTL)
+- [x] WebClientConfig (커넥션 풀 + 타임아웃 명시)
+- [x] ExternalApiClient (Resilience4j Reactor 데코레이션 합성)
+- [x] ArticleService — ContextHolder.requireUserId()로 인증 사용자 ID 연동
+- [x] Validation — WebExchangeBindException 처리 (Phase 1에서 이미 적용됨)
+- [x] OpenAPI 그룹 확장 (auth, external)
+- [x] 빌드 + Checkstyle + PMD 통과
 
 ## Phase 3 — Streaming
 

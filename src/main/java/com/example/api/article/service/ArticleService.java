@@ -1,8 +1,8 @@
 package com.example.api.article.service;
 
 import com.example.api.article.dto.ArticleDto;
-import com.example.api.common.constants.Constants;
 import com.example.api.common.exception.ApiException;
+import com.example.api.common.reactive.ContextHolder;
 import com.example.api.common.type.ApiStatus;
 import com.example.api.domain.entity.Article;
 import com.example.api.domain.repository.ArticleRepository;
@@ -60,19 +60,16 @@ public class ArticleService {
   /**
    * 게시글 생성
    *
-   * <p>현 단계에서는 인증 미연동 — 임시 사용자 ID 사용
-   * Phase 2에서 Reactor Context로부터 인증된 사용자 ID 추출하도록 교체
+   * <p>Reactor Context에서 인증된 사용자 ID를 추출하여 작성자로 기록한다
    *
    * @param request 생성 요청
    * @return 생성된 게시글 응답
    */
   @Transactional
   public Mono<ArticleDto.ArticleResponse> insertArticle(ArticleDto.InsertArticleRequest request) {
-    Article article = Article.of(
-        request.getTitle(),
-        request.getContent(),
-        Constants.TEMP_USER_ID);
-    return articleRepository.save(article)
+    return ContextHolder.requireUserId()
+        .map(userId -> Article.of(request.getTitle(), request.getContent(), userId))
+        .flatMap(articleRepository::save)
         .doOnNext(saved -> log.debug("insertArticle: id={}", saved.getId()))
         .map(ArticleDto.ArticleResponse::from);
   }

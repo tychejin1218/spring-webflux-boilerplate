@@ -41,4 +41,30 @@ public class OpenApiConfig {
         .pathsToMatch("/articles/**")
         .build();
   }
+
+  /**
+   * 인증 API 그룹
+   *
+   * @return 인증 그룹
+   */
+  @Bean
+  public GroupedOpenApi authApi() {
+    return GroupedOpenApi.builder()
+        .group("인증 API")
+        .pathsToMatch("/auth/**")
+        .build();
+  }
+
+  /**
+   * 외부 API 그룹
+   *
+   * @return 외부 그룹
+   */
+  @Bean
+  public GroupedOpenApi externalApi() {
+    return GroupedOpenApi.builder()
+        .group("외부 API")
+        .pathsToMatch("/external/**")
+        .build();
+  }
 }

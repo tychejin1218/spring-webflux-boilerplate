@@ -74,17 +74,44 @@ src/main/java/com/example/api/
 |------|------|
 | 반응형 전역 예외 처리 | `common/advice/GlobalErrorWebExceptionHandler.java` |
 | R2DBC 반응형 트랜잭션 | `config/R2dbcConfig.java` + `@Transactional` |
-| Reactor Context 전파 | Phase 2에서 추가 예정 |
-| WebClient + Resilience4j | Phase 2 |
+| Reactor Context 전파 | `common/reactive/ContextHolder.java` |
+| 블로킹 호출 격리 가이드 | `common/reactive/SchedulerProvider.java` |
+| JWT WebFilter + ReactiveSecurityContext | `auth/jwt/JwtAuthenticationWebFilter.java` |
+| WebClient + Resilience4j 합성 | `external/client/ExternalApiClient.java` |
+| Reactive Redis Cache-Aside | `common/component/ReactiveRedisComponent.java` |
 | SSE / WebSocket | Phase 3 |
 | StepVerifier + WebTestClient | Phase 4 |
 
 ## Phase 진행 상태
 
 - [x] Phase 1 — Foundation (R2DBC CRUD)
-- [ ] Phase 2 — Security · WebClient · Resilience4j · Context Propagation
+- [x] Phase 2 — Security (JWT) · WebClient · Resilience4j · Context Propagation · Redis Cache
 - [ ] Phase 3 — SSE · WebSocket · Backpressure
 - [ ] Phase 4 — Tests · MVC 벤치마크 · ADR
+
+## Phase 2 주요 엔드포인트
+
+```bash
+# 회원가입
+curl -X POST http://localhost:9092/api/auth/sign-up \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"user@example.com","password":"P@ssw0rd!","name":"홍길동"}'
+
+# 로그인 → accessToken 저장
+TOKEN=$(curl -sX POST http://localhost:9092/api/auth/sign-in \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"user@example.com","password":"P@ssw0rd!"}' \
+  | jq -r '.data.accessToken')
+
+# 인증된 사용자로 게시글 작성
+curl -X POST http://localhost:9092/api/articles \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"hello","content":"인증된 사용자의 첫 글"}'
+
+# 외부 API 호출 (Resilience4j 데코레이션 적용)
+curl http://localhost:9092/api/external/posts/1
+```
 
 ## 관련 자산
 
