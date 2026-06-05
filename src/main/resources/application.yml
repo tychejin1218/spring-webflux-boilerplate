@@ -1,26 +1,23 @@
+# SERVER 설정
 server:
   port: 9092
+  shutdown: graceful
 
+# SPRING 설정
 spring:
   application:
     name: spring-webflux-boilerplate
+  webflux:
+    base-path: /api
+  jackson:
+    time-zone: UTC
   profiles:
     active: local
     group:
-      local:
-        - datasource-local
-        - environment-local
-      dev:
-        - datasource-dev
-        - environment-dev
-      stg:
-        - datasource-stg
-        - environment-stg
-      prd:
-        - datasource-prd
-        - environment-prd
-  webflux:
-    base-path: /api
+      local: profiles-local
+      dev: profiles-dev
+      stg: profiles-stg
+      prd: profiles-prd
 
 # Actuator — 기본 노출 엔드포인트
 management:
@@ -38,3 +35,39 @@ logging:
     root: INFO
     com.example.api: DEBUG
     org.springframework.r2dbc: DEBUG
+
+---
+# LOCAL 설정
+spring.config.activate.on-profile: "profiles-local"
+spring:
+  config:
+    import:
+      - classpath:config/datasource/datasource-local.yml
+      - classpath:config/environment/environment-local.yml
+
+---
+# DEV 설정
+spring.config.activate.on-profile: "profiles-dev"
+spring:
+  config:
+    import:
+      - classpath:config/datasource/datasource-dev.yml
+      - classpath:config/environment/environment-dev.yml
+
+---
+# STG 설정
+spring.config.activate.on-profile: "profiles-stg"
+spring:
+  config:
+    import:
+      - classpath:config/datasource/datasource-stg.yml
+      - classpath:config/environment/environment-stg.yml
+
+---
+# PRD 설정
+spring.config.activate.on-profile: "profiles-prd"
+spring:
+  config:
+    import:
+      - classpath:config/datasource/datasource-prd.yml
+      - classpath:config/environment/environment-prd.yml

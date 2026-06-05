@@ -3,8 +3,8 @@ package com.example.api.common.advice;
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.response.ErrorResponse;
 import com.example.api.common.type.ApiStatus;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.web.WebProperties;
@@ -198,7 +198,7 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
     String json;
     try {
       json = objectMapper.writeValueAsString(body);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.error("writeResponse: ErrorResponse 직렬화 실패", e);
       json = "{}";
     }

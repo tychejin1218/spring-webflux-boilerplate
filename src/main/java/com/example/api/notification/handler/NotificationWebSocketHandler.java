@@ -2,8 +2,8 @@ package com.example.api.notification.handler;
 
 import com.example.api.notification.dto.NotificationDto;
 import com.example.api.notification.service.NotificationService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -52,7 +52,7 @@ public class NotificationWebSocketHandler implements WebSocketHandler {
   private Mono<NotificationDto.PublishRequest> toPublishRequest(String text) {
     try {
       return Mono.just(objectMapper.readValue(text, NotificationDto.PublishRequest.class));
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.warn("WebSocket 메시지 파싱 실패 — 무시: {}", text);
       return Mono.empty();
     }
@@ -61,7 +61,7 @@ public class NotificationWebSocketHandler implements WebSocketHandler {
   private String serialize(NotificationDto.NotificationResponse notification) {
     try {
       return objectMapper.writeValueAsString(notification);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.error("WebSocket 응답 직렬화 실패", e);
       return null;
     }

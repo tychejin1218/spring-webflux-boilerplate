@@ -1,8 +1,8 @@
 package com.example.api.notification.service;
 
 import com.example.api.notification.dto.NotificationDto;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.concurrent.atomic.AtomicLong;
@@ -139,7 +139,7 @@ public class NotificationService {
   private String serialize(NotificationDto.NotificationResponse value) {
     try {
       return objectMapper.writeValueAsString(value);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.error("Notification 직렬화 실패", e);
       return null;
     }
@@ -148,7 +148,7 @@ public class NotificationService {
   private NotificationDto.NotificationResponse deserialize(String raw) {
     try {
       return objectMapper.readValue(raw, NotificationDto.NotificationResponse.class);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.error("Notification 역직렬화 실패: {}", raw, e);
       return null;
     }

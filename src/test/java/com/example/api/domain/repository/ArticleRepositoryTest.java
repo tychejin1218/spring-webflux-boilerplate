@@ -45,7 +45,7 @@ import reactor.test.StepVerifier;
 class ArticleRepositoryTest {
 
   @Container
-  static PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+  static PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15-alpine")
       .withDatabaseName("app")
       .withUsername("app")
       .withPassword("app");

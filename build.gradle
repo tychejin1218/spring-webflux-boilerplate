@@ -72,8 +72,9 @@ dependencies {
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-database-postgresql'
 
-    // Redis (Reactive)
+    // Redis (Reactive) — commons-pool2는 Lettuce 커넥션 풀(lettuce.pool.enabled=true) 사용 시 필요
     implementation 'org.springframework.boot:spring-boot-starter-data-redis-reactive'
+    implementation 'org.apache.commons:commons-pool2'
 
     // Resilience4j (Reactor 데코레이터)
     implementation "io.github.resilience4j:resilience4j-spring-boot3:${resilience4jVersion}"

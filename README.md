@@ -8,7 +8,7 @@ Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트
 
 - **Java 17** / **Spring Boot 4.0.2** / **Gradle 9.3**
 - **Spring WebFlux** (Reactor 기반 반응형 웹)
-- **Spring Data R2DBC** + **PostgreSQL 16**
+- **Spring Data R2DBC** + **PostgreSQL 15**
 - **Reactive Redis** (Lettuce)
 - **Spring Security Reactive**
 - **Resilience4j** (Circuit Breaker, Retry, Timeout)
