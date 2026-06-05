@@ -1,0 +1,44 @@
+package com.example.api.config;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * OpenAPI(Swagger) 설정
+ *
+ * <p>WebFlux 환경에서도 동일한 GroupedOpenApi 패턴을 유지한다
+ * 신규 패키지 추가 시 본 클래스에 GroupedOpenApi 빈을 등록한다
+ */
+@Configuration
+public class OpenApiConfig {
+
+  /**
+   * OpenAPI 기본 정보
+   *
+   * @return OpenAPI 정보
+   */
+  @Bean
+  public OpenAPI openApi() {
+    return new OpenAPI()
+        .info(new Info()
+            .title("Spring WebFlux Boilerplate API")
+            .version("v1.0.0")
+            .description("반응형(WebFlux + R2DBC) 기반 백엔드 보일러플레이트 API"));
+  }
+
+  /**
+   * 게시글 API 그룹
+   *
+   * @return 게시글 그룹
+   */
+  @Bean
+  public GroupedOpenApi articleApi() {
+    return GroupedOpenApi.builder()
+        .group("게시글 API")
+        .pathsToMatch("/articles/**")
+        .build();
+  }
+}

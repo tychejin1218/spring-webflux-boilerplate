@@ -1,0 +1,15 @@
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-validity-ms: 3600000
+  refresh-token-validity-ms: 1209600000
+
+logging:
+  level:
+    com.example.api: INFO

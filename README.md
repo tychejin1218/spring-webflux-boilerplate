@@ -1,0 +1,92 @@
+# Spring WebFlux Boilerplate
+
+Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트.
+
+`springboot-boilerplate`(MVC + JPA)와 짝을 이루는 반응형 버전으로, 동일한 코드 컨벤션·정적 분석·OpenAPI 패턴을 유지하면서 논블로킹 I/O로 재구성한다.
+
+## 핵심 스택
+
+- **Java 17** / **Spring Boot 4.0.2** / **Gradle 9.3**
+- **Spring WebFlux** (Reactor 기반 반응형 웹)
+- **Spring Data R2DBC** + **PostgreSQL 16**
+- **Reactive Redis** (Lettuce)
+- **Spring Security Reactive**
+- **Resilience4j** (Circuit Breaker, Retry, Timeout)
+- **SpringDoc OpenAPI WebFlux** 3.0.1
+- **Checkstyle 12.3.1** (Google Style) + **PMD 7.21.0** + **JaCoCo 0.8.14**
+
+## 빠른 시작
+
+```bash
+# 1) 인프라 기동 (PostgreSQL 15432, Redis 16380)
+docker compose up -d
+
+# 2) 앱 실행 (포트 9092, context-path /api)
+./gradlew bootRun
+
+# 3) CRUD 동작 확인
+curl -X POST http://localhost:9092/api/articles \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"hello","content":"WebFlux 첫 글입니다."}'
+
+curl http://localhost:9092/api/articles
+curl http://localhost:9092/api/articles/1
+
+# 4) Swagger UI
+open http://localhost:9092/api/swagger-ui.html
+```
+
+## 빌드 & 검증
+
+```bash
+./gradlew build -x test          # 빌드 (테스트 미실행)
+./gradlew checkstyleMain pmdMain # 정적 분석
+./gradlew clean test -Pcoverage  # 테스트 + 커버리지
+```
+
+## 디렉토리 구조
+
+```
+src/main/java/com/example/api/
+├── ApiApplication.java
+├── common/
+│   ├── advice/GlobalErrorWebExceptionHandler.java  # 반응형 전역 예외 처리
+│   ├── constants/Constants.java
+│   ├── exception/ApiException.java
+│   ├── response/{BaseResponse, ErrorResponse}.java
+│   └── type/ApiStatus.java
+├── config/
+│   ├── R2dbcConfig.java
+│   ├── ReactiveSecurityConfig.java
+│   └── OpenApiConfig.java
+├── domain/
+│   ├── entity/Article.java                          # @Table (Spring Data R2DBC)
+│   └── repository/ArticleRepository.java            # ReactiveCrudRepository
+└── article/
+    ├── controller/{ArticleController, ArticleControllerDocs}.java
+    ├── service/ArticleService.java
+    └── dto/ArticleDto.java
+```
+
+## WebFlux 특유 패턴 (이 보일러플레이트의 학습 포인트)
+
+| 항목 | 위치 |
+|------|------|
+| 반응형 전역 예외 처리 | `common/advice/GlobalErrorWebExceptionHandler.java` |
+| R2DBC 반응형 트랜잭션 | `config/R2dbcConfig.java` + `@Transactional` |
+| Reactor Context 전파 | Phase 2에서 추가 예정 |
+| WebClient + Resilience4j | Phase 2 |
+| SSE / WebSocket | Phase 3 |
+| StepVerifier + WebTestClient | Phase 4 |
+
+## Phase 진행 상태
+
+- [x] Phase 1 — Foundation (R2DBC CRUD)
+- [ ] Phase 2 — Security · WebClient · Resilience4j · Context Propagation
+- [ ] Phase 3 — SSE · WebSocket · Backpressure
+- [ ] Phase 4 — Tests · MVC 벤치마크 · ADR
+
+## 관련 자산
+
+- 짝 프로젝트: `springboot-boilerplate` (MVC + JPA + QueryDSL + MyBatis)
+- 두 보일러플레이트의 코드 컨벤션·정적 분석 설정·OpenAPI 패턴은 동일

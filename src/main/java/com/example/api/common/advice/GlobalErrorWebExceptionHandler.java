@@ -1,0 +1,211 @@
+package com.example.api.common.advice;
+
+import com.example.api.common.exception.ApiException;
+import com.example.api.common.response.ErrorResponse;
+import com.example.api.common.type.ApiStatus;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.web.WebProperties;
+import org.springframework.boot.webflux.autoconfigure.error.AbstractErrorWebExceptionHandler;
+import org.springframework.boot.webflux.error.ErrorAttributes;
+import org.springframework.context.ApplicationContext;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.ServerCodecConfigurer;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.support.WebExchangeBindException;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.server.RequestPredicates;
+import org.springframework.web.reactive.function.server.RouterFunction;
+import org.springframework.web.reactive.function.server.RouterFunctions;
+import org.springframework.web.reactive.function.server.ServerRequest;
+import org.springframework.web.reactive.function.server.ServerResponse;
+import org.springframework.web.server.MethodNotAllowedException;
+import org.springframework.web.server.ServerWebInputException;
+import org.springframework.web.server.UnsupportedMediaTypeStatusException;
+import reactor.core.publisher.Mono;
+
+/**
+ * 반응형 전역 예외 처리기
+ *
+ * <p>WebFlux에서는 {@code @RestControllerAdvice} 대신
+ * {@link AbstractErrorWebExceptionHandler}를 상속하여 처리한다
+ *
+ * <p>처리 순서는 {@code @Order}로 기본 Spring 핸들러보다 우선되도록 지정
+ *
+ * @see com.example.api.common.exception.ApiException
+ */
+@Slf4j
+@Order(-2)
+@Component
+public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHandler {
+
+  private final ObjectMapper objectMapper;
+
+  /**
+   * 반응형 예외 처리기 생성자
+   *
+   * @param errorAttributes    Spring 기본 에러 속성
+   * @param webProperties      web 설정
+   * @param applicationContext 애플리케이션 컨텍스트
+   * @param codecConfigurer    서버 코덱 설정
+   * @param objectMapper       JSON 직렬화 매퍼
+   */
+  public GlobalErrorWebExceptionHandler(
+      ErrorAttributes errorAttributes,
+      WebProperties webProperties,
+      ApplicationContext applicationContext,
+      ServerCodecConfigurer codecConfigurer,
+      ObjectMapper objectMapper) {
+    super(errorAttributes, webProperties.getResources(), applicationContext);
+    super.setMessageWriters(codecConfigurer.getWriters());
+    super.setMessageReaders(codecConfigurer.getReaders());
+    this.objectMapper = objectMapper;
+  }
+
+  /**
+   * 라우터 함수 등록 — 모든 요청을 단일 핸들러로 라우팅
+   *
+   * @param errorAttributes Spring 기본 에러 속성
+   * @return 라우터 함수
+   */
+  @Override
+  protected RouterFunction<ServerResponse> getRoutingFunction(ErrorAttributes errorAttributes) {
+    return RouterFunctions.route(RequestPredicates.all(), this::renderErrorResponse);
+  }
+
+  /**
+   * 예외 종류별 ErrorResponse 변환
+   *
+   * @param request 서버 요청
+   * @return 변환된 오류 응답
+   */
+  private Mono<ServerResponse> renderErrorResponse(ServerRequest request) {
+    Throwable throwable = getError(request);
+    String method = request.method().name();
+    String path = request.path();
+
+    if (throwable instanceof ApiException ex) {
+      return handleApiException(ex, method, path);
+    }
+
+    if (throwable instanceof WebExchangeBindException ex) {
+      return handleValidationException(ex, method, path);
+    }
+
+    if (throwable instanceof ServerWebInputException ex) {
+      return handleInputException(ex, method, path);
+    }
+
+    if (throwable instanceof MethodNotAllowedException ex) {
+      return handleMethodNotAllowedException(ex, method, path);
+    }
+
+    if (throwable instanceof UnsupportedMediaTypeStatusException ex) {
+      return handleMediaTypeException(ex, method, path);
+    }
+
+    return handleUnknownException(throwable, method, path);
+  }
+
+  /**
+   * 비즈니스 예외 처리
+   */
+  private Mono<ServerResponse> handleApiException(ApiException ex, String method, String path) {
+    if (ex.getHttpStatus().is5xxServerError()) {
+      log.error("handleApiException: {} {}", method, path, ex);
+    } else {
+      log.warn("handleApiException: {} {} - {}", method, path, ex.getMessage());
+    }
+    return writeResponse(
+        ex.getHttpStatus(),
+        ErrorResponse.of(
+            ex.getApiStatus().getCode(),
+            ex.getMessage(),
+            method,
+            path));
+  }
+
+  /**
+   * 요청 바디 유효성 검증 실패 처리 (@Valid 위반)
+   */
+  private Mono<ServerResponse> handleValidationException(
+      WebExchangeBindException ex, String method, String path) {
+    log.warn("handleValidationException: {} {} - {}", method, path, ex.getMessage());
+    return writeResponse(
+        HttpStatus.BAD_REQUEST,
+        ErrorResponse.of(ApiStatus.METHOD_ARGUMENT_NOT_VALID, method, path));
+  }
+
+  /**
+   * 요청 입력 처리 실패 (필수 파라미터 누락·타입 불일치)
+   */
+  private Mono<ServerResponse> handleInputException(
+      ServerWebInputException ex, String method, String path) {
+    log.warn("handleInputException: {} {} - {}", method, path, ex.getMessage());
+    return writeResponse(
+        HttpStatus.BAD_REQUEST,
+        ErrorResponse.of(ApiStatus.MISSING_REQUEST_PARAMETER, method, path));
+  }
+
+  /**
+   * 지원하지 않는 HTTP 메서드 처리
+   */
+  private Mono<ServerResponse> handleMethodNotAllowedException(
+      MethodNotAllowedException ex, String method, String path) {
+    log.warn("handleMethodNotAllowedException: {} {} - {}", method, path, ex.getMessage());
+    return writeResponse(
+        HttpStatus.METHOD_NOT_ALLOWED,
+        ErrorResponse.of(ApiStatus.HTTP_REQUEST_METHOD_NOT_SUPPORTED, method, path));
+  }
+
+  /**
+   * 지원하지 않는 미디어 타입 처리
+   */
+  private Mono<ServerResponse> handleMediaTypeException(
+      UnsupportedMediaTypeStatusException ex, String method, String path) {
+    log.warn("handleMediaTypeException: {} {} - {}", method, path, ex.getMessage());
+    return writeResponse(
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        ErrorResponse.of(ApiStatus.HTTP_MEDIA_TYPE_NOT_SUPPORTED, method, path));
+  }
+
+  /**
+   * 분류되지 않은 예외 처리
+   */
+  private Mono<ServerResponse> handleUnknownException(
+      Throwable throwable, String method, String path) {
+    log.error("handleUnknownException: {} {}", method, path, throwable);
+    return writeResponse(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        ErrorResponse.of(ApiStatus.INTERNAL_SERVER_ERROR, method, path));
+  }
+
+  /**
+   * ErrorResponse를 JSON으로 직렬화하여 응답 전송
+   *
+   * <p>ObjectMapper를 직접 사용해 BodyInserter로 작성
+   * 직렬화 실패 시 빈 응답 반환 (장애 전파 차단)
+   *
+   * @param status HTTP 상태
+   * @param body   오류 응답 바디
+   * @return 서버 응답
+   */
+  private Mono<ServerResponse> writeResponse(HttpStatus status, ErrorResponse body) {
+    String json;
+    try {
+      json = objectMapper.writeValueAsString(body);
+    } catch (JsonProcessingException e) {
+      log.error("writeResponse: ErrorResponse 직렬화 실패", e);
+      json = "{}";
+    }
+    return ServerResponse
+        .status(status)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(BodyInserters.fromValue(json.getBytes(StandardCharsets.UTF_8)));
+  }
+
+}

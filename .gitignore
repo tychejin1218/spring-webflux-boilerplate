@@ -1,0 +1,47 @@
+# Compiled Java class files
+*.class
+
+# Log files
+*.log
+
+# Package files
+*.jar
+*.war
+!gradle/wrapper/gradle-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+src/main/generated/
+gradle-app.setting
+
+# JetBrains IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code
+.vscode/
+
+# Eclipse
+.project
+.classpath
+.settings/
+bin/
+
+# Test reports
+TEST*.xml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Application
+.env
+.env.local
+application-local-secret.yml
+
+# Docker volumes (local dev)
+docker/volumes/

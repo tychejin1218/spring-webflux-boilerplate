@@ -1,0 +1,40 @@
+server:
+  port: 9092
+
+spring:
+  application:
+    name: spring-webflux-boilerplate
+  profiles:
+    active: local
+    group:
+      local:
+        - datasource-local
+        - environment-local
+      dev:
+        - datasource-dev
+        - environment-dev
+      stg:
+        - datasource-stg
+        - environment-stg
+      prd:
+        - datasource-prd
+        - environment-prd
+  webflux:
+    base-path: /api
+
+# Actuator — 기본 노출 엔드포인트
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# 로깅 기본 레벨
+logging:
+  level:
+    root: INFO
+    com.example.api: DEBUG
+    org.springframework.r2dbc: DEBUG
