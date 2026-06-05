@@ -38,6 +38,13 @@ configurations {
 ext {
     coverageEnabled = project.hasProperty("coverage")
     resilience4jVersion = '2.2.0'
+    testcontainersVersion = '1.21.3'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
+    }
 }
 
 repositories {

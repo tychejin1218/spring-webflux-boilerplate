@@ -51,10 +51,21 @@
 
 ## Phase 4 — Verification & Showcase
 
-- [ ] StepVerifier 기반 서비스 테스트
-- [ ] WebTestClient 기반 컨트롤러 테스트
-- [ ] Testcontainers 기반 Repository 테스트
-- [ ] k6 부하 테스트 시나리오
-- [ ] MVC vs WebFlux 벤치마크 차트
-- [ ] ADR 5건 (`docs/adr/`)
-- [ ] README 보완 (벤치마크 + 학습 포인트)
+- [x] ContextHolderTest — StepVerifier
+- [x] JwtProviderTest — JUnit5 + AssertJ
+- [x] ArticleServiceTest — Mockito + StepVerifier
+- [x] AuthServiceTest — Mockito + StepVerifier
+- [x] ArticleControllerTest — WebTestClient.bindToController (슬라이스 어노테이션 미사용)
+- [x] ArticleRepositoryTest — @SpringBootTest + Testcontainers PostgreSQL
+- [x] Testcontainers BOM 추가 (testcontainersVersion = 1.21.3)
+- [x] ADR 5건 (`docs/adr/`)
+  - 001 — 언제 WebFlux를 쓰고 언제 쓰지 않는가
+  - 002 — R2DBC vs JPA 선택
+  - 003 — SSE vs WebSocket vs Long Polling
+  - 004 — 컨텍스트 전파 (Reactor Context vs ThreadLocal)
+  - 005 — Sinks vs Redis Pub/Sub vs Kafka
+- [x] k6 부하 테스트 시나리오 3종 (`docs/benchmarks/k6-scenarios/`)
+- [x] 벤치마크 가이드 + 결과 자리표시자 (`docs/benchmarks/`)
+- [x] 빌드 + Checkstyle + PMD 통과
+
+> 실측 벤치마크 결과는 `docs/benchmarks/results/RESULTS.md`에 환경 정보와 함께 채워넣을 것

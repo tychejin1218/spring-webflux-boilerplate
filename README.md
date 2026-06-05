@@ -91,7 +91,35 @@ src/main/java/com/example/api/
 - [x] Phase 1 — Foundation (R2DBC CRUD)
 - [x] Phase 2 — Security (JWT) · WebClient · Resilience4j · Context Propagation · Redis Cache
 - [x] Phase 3 — SSE · WebSocket · Redis Pub/Sub · Backpressure
-- [ ] Phase 4 — Tests · MVC 벤치마크 · ADR
+- [x] Phase 4 — Tests · MVC 벤치마크 가이드 · ADR
+
+## 의사결정 기록 (ADR)
+
+- [001 — 언제 WebFlux를 쓰고 언제 쓰지 않는가](docs/adr/001-when-to-use-webflux.md)
+- [002 — R2DBC vs JPA 선택](docs/adr/002-r2dbc-vs-jpa.md)
+- [003 — SSE vs WebSocket vs Long Polling](docs/adr/003-sse-vs-websocket.md)
+- [004 — 컨텍스트 전파 (Reactor Context vs ThreadLocal)](docs/adr/004-context-propagation.md)
+- [005 — Sinks vs Redis Pub/Sub vs Kafka](docs/adr/005-sinks-vs-redis-pubsub-vs-kafka.md)
+
+## MVC vs WebFlux 벤치마크
+
+`springboot-boilerplate`(MVC)와 본 프로젝트를 동일 시나리오로 비교한다. 가이드와 k6 시나리오는 [`docs/benchmarks/`](docs/benchmarks/README.md) 참조.
+
+```bash
+k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9092/api
+k6 run docs/benchmarks/k6-scenarios/02-fanout-external.js --env BASE_URL=http://localhost:9092/api
+k6 run docs/benchmarks/k6-scenarios/03-sustained-connections.js --env BASE_URL=http://localhost:9092/api
+```
+
+## 테스트
+
+```bash
+./gradlew clean test -Pcoverage   # 전체 테스트 + JaCoCo 리포트
+```
+
+- `ContextHolderTest`, `JwtProviderTest`, `ArticleServiceTest`, `AuthServiceTest` — Mockito + StepVerifier
+- `ArticleControllerTest` — `WebTestClient.bindToController`
+- `ArticleRepositoryTest` — `@SpringBootTest` + Testcontainers PostgreSQL
 
 ## Phase 3 주요 엔드포인트
 
