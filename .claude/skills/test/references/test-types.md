@@ -41,19 +41,20 @@ class ArticleControllerTest {
 
 ```java
 @Testcontainers
-@SpringBootTest(webEnvironment = NONE, properties = {/* jwt.secret 등 필수 프로퍼티 */})
+@DataR2dbcTest
+@Import({R2dbcConfig.class, ArticleRepositoryTest.SchemaConfig.class})
 class ArticleRepositoryTest {
 
   @Container
-  static PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15-alpine");
+  @ServiceConnection
+  private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15-alpine");
 
-  @DynamicPropertySource
-  static void props(DynamicPropertyRegistry registry) { /* r2dbc.url 등 동적 설정 */ }
+  // SchemaConfig(@TestConfiguration)에서 ConnectionFactoryInitializer 로 스키마 적용
 }
 ```
 
 - 실제 PostgreSQL 컨테이너 사용 — 첫 실행 시 이미지 다운로드 필요
-- Flyway 비활성화 후 `ConnectionFactoryInitializer`로 스키마 직접 적용
+- `@DataR2dbcTest` 는 Flyway 를 띄우지 않으므로 `ConnectionFactoryInitializer`로 스키마 직접 적용
 - `@BeforeEach`에서 `repository.deleteAll().block()`으로 테스트 간 데이터 격리
 
 ## 순수 Reactor 유틸 테스트 (Spring 없음)

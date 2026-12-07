@@ -25,10 +25,10 @@ disable-model-invocation: true
 |------|-----------|----------|
 | Service (비즈니스 로직) | **Mock 단위 테스트** | `@ExtendWith(MockitoExtension.class)` + StepVerifier |
 | Controller | **WebTestClient 단위 테스트** | `WebTestClient.bindToController(...)` (Spring 컨텍스트 없음) |
-| Repository | **Testcontainers 통합 테스트** | `@SpringBootTest(NONE)` + `PostgreSQLContainer` + StepVerifier |
+| Repository | **Testcontainers 통합 테스트** | `@DataR2dbcTest` + `@ServiceConnection PostgreSQLContainer` + StepVerifier |
 | 반응형 유틸 (ContextHolder 등) | **순수 단위 테스트** | StepVerifier 단독 |
 
-> **Spring Boot 4에서 `@WebFluxTest`·`@DataR2dbcTest` 슬라이스 어노테이션은 사용하지 않는다.** 대신 위 패턴 사용.
+> 컨트롤러는 `@WebFluxTest` 대신 `WebTestClient.bindToController` 를 쓴다. Repository 는 `@DataR2dbcTest` 슬라이스(`spring-boot-starter-data-r2dbc-test`)를 쓴다.
 
 ## 필수 준수 규칙
 
@@ -129,34 +129,38 @@ class ArticleControllerTest {
 
 ```java
 @Testcontainers
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.NONE,
-    properties = {
-        "spring.flyway.enabled=false",
-        "spring.autoconfigure.exclude=...",
-        "jwt.secret=test-secret-key-must-be-at-least-32-bytes-long",
-        "jwt.access-token-validity-ms=60000",
-        "jwt.refresh-token-validity-ms=600000",
-        "external.api.base-url=http://localhost:0"
-    })
+@DataR2dbcTest
+@Import({R2dbcConfig.class, ArticleRepositoryTest.SchemaConfig.class})
 class ArticleRepositoryTest {
 
   @Container
-  static PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15-alpine")
-      .withDatabaseName("app").withUsername("app").withPassword("app");
+  @ServiceConnection
+  private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15-alpine");
 
-  @DynamicPropertySource
-  static void registerProperties(DynamicPropertyRegistry registry) {
-    registry.add("spring.r2dbc.url", () -> String.format(
-        "r2dbc:postgresql://%s:%d/%s",
-        POSTGRES.getHost(),
-        POSTGRES.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT),
-        POSTGRES.getDatabaseName()));
-    registry.add("spring.r2dbc.username", POSTGRES::getUsername);
-    registry.add("spring.r2dbc.password", POSTGRES::getPassword);
+  @Autowired
+  private ArticleRepository articleRepository;
+
+  @TestConfiguration
+  static class SchemaConfig {
+    @Bean
+    ConnectionFactoryInitializer initializer(ConnectionFactory connectionFactory) {
+      ConnectionFactoryInitializer initializer = new ConnectionFactoryInitializer();
+      initializer.setConnectionFactory(connectionFactory);
+      ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
+      populator.addScript(new ClassPathResource("db/migration/V1__create_article.sql"));
+      initializer.setDatabasePopulator(populator);
+      return initializer;
+    }
   }
 
-  // SchemaConfig로 ConnectionFactoryInitializer 등록하여 스키마 적용
+  @Test
+  @DisplayName("save 후 findActiveById로 조회 가능하다")
+  void save_then_findActiveById() {
+    StepVerifier.create(articleRepository.save(Article.of("제목", "본문", 1L))
+            .flatMap(saved -> articleRepository.findActiveById(saved.getId())))
+        .expectNextMatches(found -> "제목".equals(found.getTitle()))
+        .verifyComplete();
+  }
 }
 ```
 

@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.0.2'
+    id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'checkstyle'
     id 'pmd'
@@ -12,7 +12,7 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -37,14 +37,7 @@ configurations {
 
 ext {
     coverageEnabled = project.hasProperty("coverage")
-    resilience4jVersion = '2.2.0'
-    testcontainersVersion = '1.21.3'
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
-    }
+    resilience4jVersion = '2.4.0'
 }
 
 repositories {
@@ -69,7 +62,8 @@ dependencies {
     // Flyway는 JDBC 기반이므로 부트스트랩 시점에만 마이그레이션 수행
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
     runtimeOnly 'org.postgresql:postgresql'
-    implementation 'org.flywaydb:flyway-core'
+    // Boot 4는 auto-config가 모듈화되어 flyway-core 단독으로는 마이그레이션이 실행되지 않음 → starter 필수
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
     implementation 'org.flywaydb:flyway-database-postgresql'
 
     // Redis (Reactive) — commons-pool2는 Lettuce 커넥션 풀(lettuce.pool.enabled=true) 사용 시 필요
@@ -77,7 +71,7 @@ dependencies {
     implementation 'org.apache.commons:commons-pool2'
 
     // Resilience4j (Reactor 데코레이터)
-    implementation "io.github.resilience4j:resilience4j-spring-boot3:${resilience4jVersion}"
+    implementation "io.github.resilience4j:resilience4j-spring-boot4:${resilience4jVersion}"
     implementation "io.github.resilience4j:resilience4j-reactor:${resilience4jVersion}"
 
     // JJWT (인증 토큰)
@@ -86,7 +80,7 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 
     // SpringDoc OpenAPI (WebFlux)
-    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.0.1'
+    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.2.1'
 
     // Lombok
     compileOnly 'org.projectlombok:lombok'
@@ -99,11 +93,14 @@ dependencies {
 
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-r2dbc-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'io.projectreactor:reactor-test'
     testImplementation 'org.springframework.security:spring-security-test'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:postgresql'
-    testImplementation 'org.testcontainers:r2dbc'
+    // Testcontainers 2.x (Spring Boot 관리 버전) — 아티팩트명에 testcontainers- 접두사
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-r2dbc'
 }
 
 // 테스트 및 JaCoCo 실행을 coverage 옵션(-Pcoverage)으로 제어

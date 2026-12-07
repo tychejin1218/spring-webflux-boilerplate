@@ -87,7 +87,7 @@ class ContextHolderTest {
       StepVerifier.create(ContextHolder.requireUserId())
           .expectErrorSatisfies(error -> {
             ApiException ex = (ApiException) error;
-            assertEquals(ApiStatus.UNAUTHORIZED, ex.getApiStatus());
+            assertEquals(ApiStatus.UNAUTHORIZED, ex.getApiStatus(), "UNAUTHORIZED 상태여야 한다");
           })
           .verify();
     }

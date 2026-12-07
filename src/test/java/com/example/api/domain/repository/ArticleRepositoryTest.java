@@ -1,67 +1,48 @@
 package com.example.api.domain.repository;
 
+import com.example.api.config.R2dbcConfig;
 import com.example.api.domain.entity.Article;
 import io.r2dbc.spi.ConnectionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.data.r2dbc.test.autoconfigure.DataR2dbcTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.r2dbc.connection.init.ConnectionFactoryInitializer;
 import org.springframework.r2dbc.connection.init.ResourceDatabasePopulator;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import reactor.test.StepVerifier;
 
 /**
  * {@link ArticleRepository} 통합 테스트
  *
- * <p>Testcontainers로 PostgreSQL 컨테이너를 부트스트랩하고, R2DBC만으로 스키마를 적용한다
- * (Flyway는 JDBC 기반이라 테스트 부담을 줄이기 위해 R2DBC ConnectionFactoryInitializer 사용)
+ * <p>{@code @DataR2dbcTest} 슬라이스로 R2DBC 와 Repository 만 로드한다. 웹, Redis, Security 등
+ * 나머지 빈은 띄우지 않으므로 외부 의존성 없이 빠르게 시작된다.
  *
- * <p>전체 Spring Boot 컨텍스트가 로드되지만, properties로 외부 의존성(JWT secret 등)을
- * 최소화하여 테스트가 빠르게 시작되도록 한다
+ * <p>Testcontainers PostgreSQL 에 {@code @ServiceConnection} 으로 접속 정보를 연결하고,
+ * 스키마는 Flyway 대신 R2DBC ConnectionFactoryInitializer 로 마이그레이션 스크립트를 적용한다.
+ * {@link R2dbcConfig} 를 가져와 감사(auditing)와 트랜잭션 매니저를 운영 설정과 맞춘다.
  */
 @Testcontainers
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.NONE,
-    properties = {
-        "spring.flyway.enabled=false",
-        "spring.autoconfigure.exclude="
-            + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-            + "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,"
-            + "org.springframework.boot.autoconfigure.data.redis.RedisReactiveAutoConfiguration",
-        "jwt.secret=test-secret-key-must-be-at-least-32-bytes-long-for-hs256",
-        "jwt.access-token-validity-ms=60000",
-        "jwt.refresh-token-validity-ms=600000",
-        "external.api.base-url=http://localhost:0"
-    })
+@DataR2dbcTest
+@Import({R2dbcConfig.class, ArticleRepositoryTest.SchemaConfig.class})
 class ArticleRepositoryTest {
 
   @Container
-  static PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15-alpine")
-      .withDatabaseName("app")
-      .withUsername("app")
-      .withPassword("app");
+  @ServiceConnection
+  private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15-alpine");
 
-  @DynamicPropertySource
-  static void registerProperties(DynamicPropertyRegistry registry) {
-    registry.add("spring.r2dbc.url", () -> String.format(
-        "r2dbc:postgresql://%s:%d/%s",
-        POSTGRES.getHost(),
-        POSTGRES.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT),
-        POSTGRES.getDatabaseName()));
-    registry.add("spring.r2dbc.username", POSTGRES::getUsername);
-    registry.add("spring.r2dbc.password", POSTGRES::getPassword);
-  }
+  @Autowired
+  private ArticleRepository articleRepository;
 
-  @Configuration
+  @TestConfiguration
   static class SchemaConfig {
     @Bean
     ConnectionFactoryInitializer initializer(ConnectionFactory connectionFactory) {
@@ -73,9 +54,6 @@ class ArticleRepositoryTest {
       return initializer;
     }
   }
-
-  @Autowired
-  private ArticleRepository articleRepository;
 
   @BeforeEach
   void cleanUp() {

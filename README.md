@@ -6,13 +6,13 @@ Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트
 
 ## 핵심 스택
 
-- **Java 17** / **Spring Boot 4.0.2** / **Gradle 9.3**
+- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.3**
 - **Spring WebFlux** (Reactor 기반 반응형 웹)
 - **Spring Data R2DBC** + **PostgreSQL 15**
 - **Reactive Redis** (Lettuce)
 - **Spring Security Reactive**
 - **Resilience4j** (Circuit Breaker, Retry, Timeout)
-- **SpringDoc OpenAPI WebFlux** 3.0.1
+- **SpringDoc OpenAPI WebFlux** 3.2.1
 - **Checkstyle 12.3.1** (Google Style) + **PMD 7.21.0** + **JaCoCo 0.8.14**
 
 ## 빠른 시작
@@ -35,6 +35,20 @@ curl http://localhost:9092/api/articles/1
 # 4) Swagger UI
 open http://localhost:9092/api/swagger-ui.html
 ```
+
+## 필수 환경변수
+
+`local` 프로파일은 로컬 전용 더미 기본값으로 바로 기동된다. `dev` / `stg` / `prd` 는 아래 값이 없으면 기동에 실패한다 (기본값 없음). 목록은 [`.env.example`](.env.example) 참조.
+
+| 변수 | 설명 |
+|------|------|
+| `SPRING_PROFILES_ACTIVE` | `local` \| `dev` \| `stg` \| `prd` — Docker 이미지에는 기본값 없음 |
+| `JWT_SECRET` | HS256 서명 키, 32바이트 이상 랜덤 (`openssl rand -base64 48`) |
+| `DB_HOST` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` | PostgreSQL 접속 정보 (`DB_PORT` 선택, 기본 5432) |
+| `REDIS_HOST` | Redis 호스트 (`REDIS_PORT` 선택, 기본 6379) |
+| `EXTERNAL_API_BASE_URL` | 선택 — 외부 API 엔드포인트 (기본 JSONPlaceholder) |
+
+> **주의**: 과거 커밋에 포함된 JWT 키·DB 비밀번호는 git 히스토리에 그대로 남아 있다. 이 저장소를 클론해 사용한다면 해당 값을 절대 재사용하지 말고 반드시 직접 새 키를 생성할 것.
 
 ## 빌드 & 검증
 

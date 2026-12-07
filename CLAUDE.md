@@ -3,7 +3,7 @@
 Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트.
 `springboot-boilerplate`(MVC 버전)와 짝을 이루며, 동일한 코드 컨벤션·정적 분석을 유지하면서 논블로킹 I/O로 재구성한다.
 
-- **Java 17** / **Spring Boot 4.0.2** / **Gradle 9.3**
+- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.3**
 - **Spring WebFlux** + **Spring Data R2DBC (PostgreSQL 15)** + **Reactive Redis**
 - **Spring Security Reactive** + **Resilience4j** + **SpringDoc OpenAPI WebFlux**
 - **Checkstyle 12.3.1** + **PMD 7.21.0** + **JaCoCo 0.8.14**
@@ -23,7 +23,7 @@ docker compose up -d                # 인프라 기동 (PostgreSQL 15432, Redis 
 `local` (기본) | `dev` | `stg` | `prd`
 
 - `config/datasource/datasource-{profile}.yml` — R2DBC + Flyway 부트스트랩 JDBC + Redis
-- `config/environment/environment-{profile}.yml` — SpringDoc + JWT + Resilience4j + 로깅
+- `config/environment/environment-{profile}.yml` — SpringDoc + JWT + 로깅 (Resilience4j·외부 API URL은 `application.yml` 공통)
 
 상세: [configuration.md](.claude/rules/configuration.md)
 
@@ -172,5 +172,6 @@ MVC vs WebFlux 비교 가이드 + k6 시나리오: [docs/benchmarks/](docs/bench
 - **`Failed to determine a suitable R2DBC Connection URL`** → 프로파일 그룹의 `spring.config.import` 누락. application.yml의 multi-document YAML 구조 확인
 - **`ClassNotFoundException: org.apache.commons.pool2.impl.GenericObjectPoolConfig`** → `lettuce.pool.enabled: true` 사용 시 `commons-pool2` 의존성 필요
 - **`ObjectMapper bean not found`** → Spring Boot 4는 Jackson 3.x 사용 → `tools.jackson.*` 패키지로 import 변경
-- **`Could not find org.testcontainers:*`** → Testcontainers BOM 누락 → `dependencyManagement { imports { mavenBom "...testcontainers-bom:1.21.3" } }`
+- **`Could not find org.testcontainers:*`** → Testcontainers 2.x는 아티팩트명이 `testcontainers-*`로 변경됨(예: `testcontainers-postgresql`). 버전은 Spring Boot BOM이 관리하므로 별도 BOM import 금지
+- **Flyway 마이그레이션이 실행되지 않음** → Boot 4는 auto-config 모듈화 → `flyway-core` 대신 `spring-boot-starter-flyway` 필요
 - **Postgres 이미지 풀 멈춤** → `mirror.gcr.io` 등 Docker Hub 미러 등록 또는 핫스팟 전환

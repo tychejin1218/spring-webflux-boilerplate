@@ -62,7 +62,9 @@ Mono<X> mono = service.someMethod()
 - `com.example.api.*` (프로젝트 패키지)
 - `reactor.test.StepVerifier`
 - `org.springframework.test.web.reactive.server.WebTestClient`
-- `org.testcontainers.containers.PostgreSQLContainer`
+- `org.testcontainers.postgresql.PostgreSQLContainer` (Testcontainers 2.x, 비제네릭)
+- `org.springframework.boot.data.r2dbc.test.autoconfigure.DataR2dbcTest`
+- `org.springframework.boot.testcontainers.service.connection.ServiceConnection`
 - `org.junit.jupiter.api.*`
 - `org.mockito.*` (`Mockito.*`, `MockitoExtension`)
 - `org.assertj.core.api.Assertions.*` (assertThat 등)
@@ -70,6 +72,6 @@ Mono<X> mono = service.someMethod()
 ## 금지
 
 - `@MockBean` 사용 금지 → **`@MockitoBean`** 사용 (Spring 7+)
-- `@WebFluxTest`, `@DataR2dbcTest` 슬라이스 어노테이션 사용 금지 → `WebTestClient.bindToController` 또는 `@SpringBootTest` 사용
+- `@WebFluxTest` 사용 금지 → `WebTestClient.bindToController` 사용 (Repository 는 `@DataR2dbcTest` 사용)
 - `.block()` 명시적 호출 지양 (테스트 내 fixture 정리 등 불가피한 경우에만)
 - `Thread.sleep()` 금지 → `StepVerifier.withVirtualTime` 또는 `Duration` 기반 검증

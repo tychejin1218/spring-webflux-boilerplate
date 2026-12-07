@@ -5,6 +5,7 @@ springdoc:
     enabled: false
 
 jwt:
+  # 필수. 환경변수 JWT_SECRET 로 주입 (32바이트 이상 랜덤, 예: openssl rand -base64 48)
   secret: ${JWT_SECRET}
   access-token-validity-ms: 3600000
   refresh-token-validity-ms: 1209600000

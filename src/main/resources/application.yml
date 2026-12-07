@@ -29,6 +29,37 @@ management:
     health:
       show-details: when_authorized
 
+# Resilience4j — 외부 API 호출 회복탄력성
+resilience4j:
+  circuitbreaker:
+    instances:
+      external-api:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  retry:
+    instances:
+      external-api:
+        max-attempts: 3
+        wait-duration: 500ms
+        exponential-backoff-multiplier: 2
+  timelimiter:
+    instances:
+      external-api:
+        timeout-duration: 3s
+  bulkhead:
+    instances:
+      external-api:
+        max-concurrent-calls: 25
+
+# 외부 API 엔드포인트 (데모용 — JSONPlaceholder)
+external:
+  api:
+    base-url: ${EXTERNAL_API_BASE_URL:https://jsonplaceholder.typicode.com}
+
 # 로깅 기본 레벨
 logging:
   level:

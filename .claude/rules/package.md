@@ -274,7 +274,7 @@ public GroupedOpenApi xxxApi() {
 
 - 서비스: Mockito + StepVerifier
 - 컨트롤러: `WebTestClient.bindToController`
-- Repository: `@SpringBootTest` + Testcontainers
+- Repository: `@DataR2dbcTest` + Testcontainers
 
 ## 체크리스트
 

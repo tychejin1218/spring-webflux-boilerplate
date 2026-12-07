@@ -8,22 +8,25 @@
 |------|------|------|
 | 서비스·유틸 | Mockito + StepVerifier | Spring 컨텍스트 없음 → 가장 빠름 |
 | 컨트롤러 | `WebTestClient.bindToController` | Spring 컨텍스트 없음 → 빠름 |
-| Repository | `@SpringBootTest` + Testcontainers | 실제 PostgreSQL 사용 → 느리지만 진실 |
+| Repository | `@DataR2dbcTest` + Testcontainers | R2DBC·Repository 만 로드, 실제 PostgreSQL 사용 |
 
-> **`@WebFluxTest`·`@DataR2dbcTest` 슬라이스 어노테이션은 Spring Boot 4에서 사용하지 않는다** (별도 모듈로 분리됨). 대신 위 패턴 사용.
+> Spring Boot 4 에서 슬라이스 테스트는 모듈별로 분리되었다. `@DataR2dbcTest` 는 `spring-boot-starter-data-r2dbc-test` 의존성이 필요하다.
+> 컨트롤러는 Spring 컨텍스트 없이 `WebTestClient.bindToController` 를 쓴다 (`@WebFluxTest` 는 사용하지 않음).
 
 ## 의존성
 
 ```gradle
 testImplementation 'org.springframework.boot:spring-boot-starter-test'
+testImplementation 'org.springframework.boot:spring-boot-starter-data-r2dbc-test' // @DataR2dbcTest
+testImplementation 'org.springframework.boot:spring-boot-testcontainers'         // @ServiceConnection
 testImplementation 'io.projectreactor:reactor-test'              // StepVerifier
 testImplementation 'org.springframework.security:spring-security-test'
-testImplementation 'org.testcontainers:junit-jupiter'
-testImplementation 'org.testcontainers:postgresql'
-testImplementation 'org.testcontainers:r2dbc'
+testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+testImplementation 'org.testcontainers:testcontainers-postgresql'
+testImplementation 'org.testcontainers:testcontainers-r2dbc'
 ```
 
-Testcontainers BOM: `org.testcontainers:testcontainers-bom:1.21.3`
+Testcontainers 버전은 Spring Boot BOM이 관리(2.x) — 별도 BOM import 금지. `PostgreSQLContainer`는 `org.testcontainers.postgresql` 패키지(비제네릭) 사용.
 
 ## 1. 서비스 단위 테스트 (Mockito + StepVerifier)
 
@@ -146,36 +149,18 @@ class ArticleControllerIntegrationTest {
 
 ```java
 @Testcontainers
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.NONE,
-    properties = {
-        "spring.flyway.enabled=false",
-        "spring.autoconfigure.exclude="
-            + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-            + "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration",
-        "jwt.secret=test-secret-key-must-be-at-least-32-bytes-long-for-hs256",
-        "jwt.access-token-validity-ms=60000",
-        "jwt.refresh-token-validity-ms=600000",
-        "external.api.base-url=http://localhost:0"
-    })
+@DataR2dbcTest
+@Import({R2dbcConfig.class, ArticleRepositoryTest.SchemaConfig.class})
 class ArticleRepositoryTest {
 
   @Container
-  static PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15-alpine")
-      .withDatabaseName("app").withUsername("app").withPassword("app");
+  @ServiceConnection
+  private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15-alpine");
 
-  @DynamicPropertySource
-  static void registerProperties(DynamicPropertyRegistry registry) {
-    registry.add("spring.r2dbc.url", () -> String.format(
-        "r2dbc:postgresql://%s:%d/%s",
-        POSTGRES.getHost(),
-        POSTGRES.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT),
-        POSTGRES.getDatabaseName()));
-    registry.add("spring.r2dbc.username", POSTGRES::getUsername);
-    registry.add("spring.r2dbc.password", POSTGRES::getPassword);
-  }
+  @Autowired
+  private ArticleRepository articleRepository;
 
-  @Configuration
+  @TestConfiguration
   static class SchemaConfig {
     @Bean
     ConnectionFactoryInitializer initializer(ConnectionFactory connectionFactory) {
@@ -187,9 +172,6 @@ class ArticleRepositoryTest {
       return initializer;
     }
   }
-
-  @Autowired
-  private ArticleRepository articleRepository;
 
   @Test
   @DisplayName("save 후 findActiveById로 조회 가능하다")
@@ -207,7 +189,9 @@ class ArticleRepositoryTest {
 - Docker가 로컬에서 동작 중이어야 함
 - 첫 실행 시 PostgreSQL 이미지 다운로드 (수 분 소요 가능)
 - 이미지 태그는 docker-compose.yml과 일치시킬 것 (`postgres:15-alpine`)
-- `spring.flyway.enabled=false`로 Flyway 비활성화 후 `ConnectionFactoryInitializer`로 스키마 직접 적용
+- `@DataR2dbcTest` 는 웹·Redis·Security·Flyway 를 띄우지 않는다 → 스키마는 `ConnectionFactoryInitializer` 로 마이그레이션 스크립트를 직접 적용
+- `@ServiceConnection` 이 컨테이너 접속 정보를 `spring.r2dbc.*` 에 자동 연결 (`@DynamicPropertySource` 불필요)
+- 감사(`@CreatedDate`)·트랜잭션 매니저는 `@Import(R2dbcConfig.class)` 로 운영 설정과 맞춘다
 
 ## StepVerifier 주요 메서드
 

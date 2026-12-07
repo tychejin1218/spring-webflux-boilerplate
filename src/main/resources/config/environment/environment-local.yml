@@ -1,34 +1,3 @@
-# Resilience4j — 외부 API 호출 회복탄력성
-resilience4j:
-  circuitbreaker:
-    instances:
-      external-api:
-        sliding-window-size: 10
-        minimum-number-of-calls: 5
-        failure-rate-threshold: 50
-        wait-duration-in-open-state: 10s
-        permitted-number-of-calls-in-half-open-state: 3
-        automatic-transition-from-open-to-half-open-enabled: true
-  retry:
-    instances:
-      external-api:
-        max-attempts: 3
-        wait-duration: 500ms
-        exponential-backoff-multiplier: 2
-  timelimiter:
-    instances:
-      external-api:
-        timeout-duration: 3s
-  bulkhead:
-    instances:
-      external-api:
-        max-concurrent-calls: 25
-
-# 외부 API 엔드포인트 (데모용 — JSONPlaceholder)
-external:
-  api:
-    base-url: https://jsonplaceholder.typicode.com
-
 springdoc:
   api-docs:
     path: /api-docs
@@ -49,9 +18,9 @@ springdoc:
   default-consumes-media-type: application/json;charset=UTF-8
   default-produces-media-type: application/json;charset=UTF-8
 
-# JWT 설정 (Phase 2에서 사용)
+# JWT 설정 — 로컬 전용 더미 키 (배포 환경에서는 절대 사용 금지, 환경변수 JWT_SECRET 로 덮어쓰기 가능)
 jwt:
-  secret: local-development-only-secret-key-do-not-use-in-production-environments
+  secret: ${JWT_SECRET:local-only-dummy-key-do-not-use-in-any-deployed-env-0000}
   access-token-validity-ms: 3600000        # 1시간
   refresh-token-validity-ms: 1209600000    # 14일
 

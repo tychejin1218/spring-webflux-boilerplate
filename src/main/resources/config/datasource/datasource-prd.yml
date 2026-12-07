@@ -2,6 +2,7 @@ spring:
   r2dbc:
     url: r2dbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
     username: ${DB_USERNAME}
+    # 필수. 환경변수 DB_PASSWORD 로 주입
     password: ${DB_PASSWORD}
     pool:
       enabled: true
@@ -12,6 +13,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
     username: ${DB_USERNAME}
+    # 필수. 환경변수 DB_PASSWORD 로 주입
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
@@ -19,8 +21,14 @@ spring:
       minimum-idle: 1
       pool-name: FlywayBootstrapPool
 
+  # R2DBC ConnectionFactory 가 있으면 DataSource 자동 구성이 비활성화되므로
+  # Flyway 는 전용 JDBC 접속 정보(spring.flyway.url/user/password)로 직접 연결한다
   flyway:
     enabled: true
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    user: ${DB_USERNAME}
+    # 필수. 환경변수 DB_PASSWORD 로 주입
+    password: ${DB_PASSWORD}
     baseline-on-migrate: true
     locations: classpath:db/migration
 

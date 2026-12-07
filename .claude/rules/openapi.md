@@ -3,10 +3,10 @@
 ## 의존성
 
 ```gradle
-implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.0.1'
+implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.2.1'
 ```
 
-Spring Boot 4.0.x → springdoc-openapi 3.x 사용. **WebFlux 전용 starter**(`-webflux-ui`) 채택.
+Spring Boot 4.2.x → springdoc-openapi 3.2.x 사용. **WebFlux 전용 starter**(`-webflux-ui`) 채택.
 
 ---
 

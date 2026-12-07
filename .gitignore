@@ -40,7 +40,8 @@ Thumbs.db
 
 # Application
 .env
-.env.local
+.env.*
+!.env.example
 application-local-secret.yml
 
 # Docker volumes (local dev)

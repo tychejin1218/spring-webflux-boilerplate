@@ -1,8 +1,6 @@
 package com.example.api.auth.service;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -32,6 +30,7 @@ class AuthServiceTest {
   private static final String PASSWORD = "P@ssw0rd!";
   private static final String NAME = "홍길동";
   private static final String HASHED = "$2a$10$hashed";
+  private static final Long MEMBER_ID = 1L;
 
   @Mock
   private MemberRepository memberRepository;
@@ -47,6 +46,17 @@ class AuthServiceTest {
 
   private Member sampleMember() {
     return Member.of(EMAIL, HASHED, NAME);
+  }
+
+  /** DB 에서 조회된 회원처럼 id 가 채워진 회원 */
+  private Member persistedMember() {
+    return Member.builder()
+        .id(MEMBER_ID)
+        .email(EMAIL)
+        .password(HASHED)
+        .name(NAME)
+        .isDeleted(Boolean.FALSE)
+        .build();
   }
 
   @Test
@@ -111,10 +121,10 @@ class AuthServiceTest {
   @Test
   @DisplayName("signIn — 인증 성공 시 토큰을 발급한다")
   void signIn_issues_tokens_on_success() {
-    when(memberRepository.findActiveByEmail(EMAIL)).thenReturn(Mono.just(sampleMember()));
+    when(memberRepository.findActiveByEmail(EMAIL)).thenReturn(Mono.just(persistedMember()));
     when(passwordEncoder.matches(PASSWORD, HASHED)).thenReturn(true);
-    when(jwtProvider.issueAccessToken(any(), anyString())).thenReturn("access");
-    when(jwtProvider.issueRefreshToken(anyLong())).thenReturn("refresh");
+    when(jwtProvider.issueAccessToken(MEMBER_ID, EMAIL)).thenReturn("access");
+    when(jwtProvider.issueRefreshToken(MEMBER_ID)).thenReturn("refresh");
 
     StepVerifier.create(authService.signIn(buildSignInRequest()))
         .expectNextMatches(response -> "access".equals(response.getAccessToken()))

@@ -12,7 +12,7 @@ src/main/resources/
 │   │   ├── datasource-stg.yml
 │   │   └── datasource-prd.yml
 │   └── environment/
-│       ├── environment-local.yml      # SpringDoc + JWT + Resilience4j + 로깅
+│       ├── environment-local.yml      # SpringDoc + JWT + 로깅
 │       ├── environment-dev.yml
 │       ├── environment-stg.yml
 │       └── environment-prd.yml
@@ -75,9 +75,16 @@ spring:
 
   flyway:
     enabled: true
+    url: jdbc:postgresql://localhost:15432/app   # 필수 — 아래 참고
+    user: app
+    password: ${DB_PASSWORD:app}
     baseline-on-migrate: true
     locations: classpath:db/migration
 ```
+
+> R2DBC `ConnectionFactory` 빈이 있으면 Boot의 `DataSourceAutoConfiguration`이 비활성화된다.
+> 따라서 Flyway는 `spring.flyway.url/user/password`로 전용 JDBC 연결을 직접 만들어야 하며,
+> 의존성은 `spring-boot-starter-flyway`(Boot 4 모듈화 auto-config)가 필요하다.
 
 ## Reactive Redis 설정
 
@@ -129,12 +136,12 @@ jwt:
   refresh-token-validity-ms: 1209600000
 ```
 
-- local: 임의 키 (커밋된 값 사용 가능)
-- dev/stg/prd: 환경변수 또는 시크릿 관리 시스템
+- local: `${JWT_SECRET:local-only-dummy-...}` 형태의 명백한 더미 기본값만 허용
+- dev/stg/prd: 기본값 없는 `${JWT_SECRET}` — 환경변수 또는 시크릿 관리 시스템으로 주입 (`.env.example` 참조)
 
 ## Resilience4j 설정
 
-외부 API 호출에 적용. `environment-{profile}.yml`에 정의:
+외부 API 호출에 적용. 모든 프로파일 공통이므로 `application.yml`에 정의 (`external.api.base-url`도 동일, `EXTERNAL_API_BASE_URL`로 덮어쓰기 가능):
 
 ```yaml
 resilience4j:
@@ -209,11 +216,11 @@ resilience4j:
 - 테스트는 `-Pcoverage` 옵션 시에만 실행
 - 컴파일러 옵션: `-Xlint:unchecked`, `-Xlint:deprecation`
 - Maven Repository: `mavenCentral()`
-- Testcontainers BOM: `org.testcontainers:testcontainers-bom:1.21.3`
+- Testcontainers: Spring Boot BOM 관리 버전(2.x) 사용 — 별도 BOM import 금지
 
 ## Swagger (SpringDoc OpenAPI)
 
-- 의존성: `springdoc-openapi-starter-webflux-ui:3.0.1`
+- 의존성: `springdoc-openapi-starter-webflux-ui:3.2.1`
 - 활성화: local/dev/stg, 비활성화: prd
 - Config 클래스: `config/OpenApiConfig.java`
 
