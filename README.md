@@ -1,8 +1,10 @@
 # Spring WebFlux Boilerplate
 
+[![CI](https://github.com/tychejin1218/spring-webflux-boilerplate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tychejin1218/spring-webflux-boilerplate/actions/workflows/ci.yml)
+
 Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트.
 
-`springboot-boilerplate`(MVC + JPA)와 짝을 이루는 반응형 버전으로, 동일한 코드 컨벤션·정적 분석·OpenAPI 패턴을 유지하면서 논블로킹 I/O로 재구성한다.
+MVC + JPA 기반 `springboot-boilerplate` 의 반응형 버전으로, WebFlux 와 R2DBC 로 논블로킹 I/O 를 구성한다.
 
 ## 핵심 스택
 
@@ -57,6 +59,8 @@ open http://localhost:9092/api/swagger-ui.html
 ./gradlew checkstyleMain pmdMain # 정적 분석
 ./gradlew clean test -Pcoverage  # 테스트 + 커버리지
 ```
+
+GitHub Actions(`.github/workflows/ci.yml`)가 push 와 PR 마다 `./gradlew build -Pcoverage` 로 정적 분석과 테스트를 실행한다.
 
 ## 디렉토리 구조
 
@@ -183,4 +187,4 @@ curl http://localhost:9092/api/external/posts/1
 ## 관련 자산
 
 - 짝 프로젝트: `springboot-boilerplate` (MVC + JPA + QueryDSL + MyBatis)
-- 두 보일러플레이트의 코드 컨벤션·정적 분석 설정·OpenAPI 패턴은 동일
+- Checkstyle(Google 스타일), PMD 규칙 파일은 `spring-react-boilerplate` 의 백엔드와 같은 것을 쓴다
