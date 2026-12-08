@@ -152,9 +152,9 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 - [004 — 컨텍스트 전파 (Reactor Context vs ThreadLocal)](docs/adr/004-context-propagation.md)
 - [005 — Sinks vs Redis Pub/Sub vs Kafka](docs/adr/005-sinks-vs-redis-pubsub-vs-kafka.md)
 
-## 벤치마크
+## 부하 테스트
 
-MVC vs WebFlux 비교 가이드 + k6 시나리오: [docs/benchmarks/](docs/benchmarks/README.md)
+k6 시나리오와 측정 방법: [docs/benchmarks/](docs/benchmarks/README.md) (측정 결과는 아직 없음. 측정하지 않은 수치나 표를 문서에 넣지 않는다)
 
 ## 정적 분석
 

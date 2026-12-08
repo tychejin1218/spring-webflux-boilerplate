@@ -1,93 +1,69 @@
-# MVC vs WebFlux 벤치마크 가이드
+# 부하 테스트 시나리오 (k6)
 
-`springboot-boilerplate`(MVC + JPA)와 `spring-webflux-boilerplate`(WebFlux + R2DBC)를 **동일 시나리오**로 비교한다.
+WebFlux 의 특성이 드러나는 조건과 드러나지 않는 조건을 직접 확인해 보기 위한 k6 시나리오 모음이다.
 
-## 목적
+> **측정 결과는 아직 없다.** 이 디렉토리에는 시나리오와 측정 방법만 있고, 수치는 싣지 않았다.
+> 아래 표의 "확인하려는 가설" 은 측정으로 검증한 내용이 아니다.
 
-- WebFlux가 어떤 조건에서 더 좋고, 어떤 조건에서 차이가 없는지 **수치로 증명**
-- 면접에서 *"WebFlux를 왜 썼는가"* 질문에 대한 데이터 기반 답변 자료
+## 시나리오
 
-## 시나리오 설계 원칙
+| 시나리오 | 대상 엔드포인트 | 확인하려는 가설 |
+|---------|---------------|----------------|
+| `01-simple-read.js` | `GET /articles/{id}` | 단순 DB 단건 조회에서는 MVC 와 차이가 작다 |
+| `02-fanout-external.js` | `GET /external/posts/{id}` | 외부 호출이 느릴수록 적은 스레드로 같은 처리량을 낸다 |
+| `03-sustained-connections.js` | `GET /notifications/sse` | 장시간 유지되는 커넥션 1000개를 적은 스레드로 유지한다 |
 
-WebFlux의 장점이 **드러나는 조건**과 **드러나지 않는 조건**을 모두 측정한다.
-
-| 시나리오 | 특성 | 예상 결과 |
-|---------|------|----------|
-| `01-simple-read.js` | 단순 DB 단건 조회 | 거의 동일 (또는 MVC가 약간 우위 — JPA 캐시) |
-| `02-fanout-external.js` | 외부 API 다중 호출 합성 | **WebFlux 우위** — I/O 동시성 |
-| `03-sustained-connections.js` | 장시간 유지되는 SSE 커넥션 1000개 | **WebFlux 압도** — 스레드당 1개 vs 이벤트 루프 |
-| `04-mixed-write.js` | 50% 읽기 + 50% 쓰기 | 비슷 또는 MVC 약간 우위 (트랜잭션 단순성) |
-
-## 측정 항목
-
-| 지표 | 도구 | 비고 |
-|------|------|------|
-| RPS (초당 요청) | k6 | `http_reqs` |
-| 지연 p50, p95, p99 | k6 | `http_req_duration` |
-| 에러율 | k6 | `http_req_failed` |
-| 메모리 사용량 | docker stats 또는 Actuator | 평균/피크 |
-| 활성 스레드 수 | Actuator `/metrics/jvm.threads.live` | MVC가 훨씬 많을 것 |
-| GC 발생 횟수/시간 | Actuator | |
-
-## 실행 절차
-
-### 1. 사전 준비
+## 실행 전 준비
 
 ```bash
 # k6 설치 (macOS)
 brew install k6
 
-# 두 보일러플레이트 모두 docker-compose 기동
-cd ~/personal/claude-code/springboot-boilerplate
+# 인프라와 앱 실행 (포트 9092)
 docker compose up -d
-./gradlew bootRun     # 포트 9091
-
-cd ~/personal/spring-webflux-boilerplate
-docker compose up -d
-./gradlew bootRun     # 포트 9092
+./gradlew bootRun
 ```
 
-### 2. 시나리오 실행
+- **시나리오 01**: `article` 테이블에 id 1~100 데이터가 있어야 한다. 없으면 대부분 404 로 응답해 조회 성능을 재지 못한다.
+- **시나리오 02**: 두 가지를 먼저 준비한다.
+  - `/external/**` 는 인증이 필요하다. `POST /auth/sign-in` 으로 받은 액세스 토큰을 `--env TOKEN=...` 으로 넘긴다.
+  - 기본 외부 API 주소는 공개 서비스(`jsonplaceholder.typicode.com`)다. **공개 서비스에 부하를 걸지 않도록** 로컬에 지연을 흉내 내는 스텁 서버를 띄우고 `EXTERNAL_API_BASE_URL` 로 바꾼 뒤 실행한다.
+- **시나리오 03**: k6 의 HTTP 요청으로 SSE 를 흉내 내므로 커넥션 유지 여부만 확인할 수 있다. 이벤트 수신까지 검증하려면 별도 도구가 필요하다.
+
+## 실행
 
 ```bash
-# 시나리오 01 — MVC 측정
 k6 run docs/benchmarks/k6-scenarios/01-simple-read.js \
-  --env BASE_URL=http://localhost:9091/api \
-  --out json=docs/benchmarks/results/01-mvc.json
+  --env BASE_URL=http://localhost:9092/api
 
-# 시나리오 01 — WebFlux 측정
-k6 run docs/benchmarks/k6-scenarios/01-simple-read.js \
-  --env BASE_URL=http://localhost:9092/api \
-  --out json=docs/benchmarks/results/01-webflux.json
+k6 run docs/benchmarks/k6-scenarios/02-fanout-external.js \
+  --env BASE_URL=http://localhost:9092/api --env TOKEN=<액세스 토큰>
+
+k6 run docs/benchmarks/k6-scenarios/03-sustained-connections.js \
+  --env BASE_URL=http://localhost:9092/api
 ```
 
-각 시나리오 사이에 **앱 재기동**으로 JIT 컴파일 상태를 초기화하는 것을 권장.
+k6 가 출력하는 요약에서 RPS(`http_reqs`), 지연(`http_req_duration` 의 p50, p95, p99), 에러율(`http_req_failed`)을 본다.
+스레드 수와 메모리는 Actuator(`/actuator/metrics/jvm.threads.live`, `jvm.memory.used`)나 `docker stats` 로 함께 본다.
 
-### 3. 결과 비교
+## MVC 와 비교하려면
 
-```bash
-# k6 summary가 콘솔에 출력되므로 표로 정리
-# 또는 docs/benchmarks/results/ 의 json 파일을 jq로 가공
-jq '.metrics.http_req_duration.values' docs/benchmarks/results/01-webflux.json
-```
+이 저장소만으로는 MVC 와 비교할 수 없다. 공정하게 비교하려면 아래 조건을 맞춘 MVC 앱이 따로 필요하다.
 
-`docs/benchmarks/results/RESULTS.md`에 결과를 표 형식으로 기록.
+- 같은 엔드포인트(`/articles/{id}`, `/external/posts/{id}`, SSE)를 같은 응답 형식으로 구현
+- 같은 DB(PostgreSQL)와 같은 데이터, 같은 커넥션 풀 크기
+- 같은 JVM 옵션(`-Xmx`, `-Xms`)과 같은 머신
 
-## 측정 환경
+조건이 다르면 프레임워크 차이가 아니라 DB 나 구현 차이를 재게 된다.
 
-벤치마크 결과는 환경에 매우 민감하다. 결과 보고 시 다음을 반드시 함께 기록:
+## 결과를 기록할 때
 
-- CPU 모델·코어 수
-- 메모리 크기
-- JVM 옵션 (`-Xmx`, `-Xms`)
-- 동시 실행 중인 다른 프로세스
-- 네트워크 구성 (모든 컴포넌트가 같은 머신인가?)
+수치는 환경에 따라 크게 달라지므로, 결과를 공개할 때는 다음을 함께 적는다.
 
-## 주의사항
+- CPU 모델과 코어 수, 메모리 크기, OS
+- JVM 버전과 옵션
+- 측정 일자와 커밋
+- 앱, DB, k6 가 같은 머신에서 돌았는지 여부
+- 시나리오별 실행 횟수 (한 번 측정한 값은 편차를 알 수 없다)
 
-**WebFlux가 "항상 더 빠르다"는 결론은 거의 나오지 않는다.**
-
-- 단순 CRUD는 MVC가 더 단순하고 빠를 수 있음 (JPA 캐시)
-- WebFlux의 진짜 강점은 **동시 커넥션 수 + I/O 동시성**
-
-벤치마크의 목적은 *"우월성 증명"*이 아니라 *"트레이드오프의 정량화"* 다.
+측정하지 않은 항목은 표에 넣지 않는다.

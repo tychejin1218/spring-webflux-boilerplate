@@ -65,7 +65,7 @@
   - 004 — 컨텍스트 전파 (Reactor Context vs ThreadLocal)
   - 005 — Sinks vs Redis Pub/Sub vs Kafka
 - [x] k6 부하 테스트 시나리오 3종 (`docs/benchmarks/k6-scenarios/`)
-- [x] 벤치마크 가이드 + 결과 자리표시자 (`docs/benchmarks/`)
+- [x] 부하 테스트 가이드 (`docs/benchmarks/`)
 - [x] 빌드 + Checkstyle + PMD 통과
 
-> 실측 벤치마크 결과는 `docs/benchmarks/results/RESULTS.md`에 환경 정보와 함께 채워넣을 것
+> 부하 테스트는 아직 측정하지 않았다. 측정하면 환경 정보와 함께 결과를 기록할 것

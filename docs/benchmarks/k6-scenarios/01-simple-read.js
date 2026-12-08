@@ -1,7 +1,9 @@
 // 시나리오 01 — 단순 DB 단건 조회
 //
-// 목적: 단순 CRUD 시나리오에서 MVC vs WebFlux 차이가 작거나 없음을 확인
-// 예상: 평균 지연·RPS 모두 비슷, 메모리는 WebFlux가 낮음
+// 목적: 단순 DB 단건 조회의 처리량과 지연을 측정
+// 가설(미검증): 단순 CRUD 에서는 MVC 와 차이가 작다
+//
+// 준비: article 테이블에 id 1~100 데이터가 있어야 한다 (없으면 대부분 404)
 //
 // 실행:
 //   k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9092/api
