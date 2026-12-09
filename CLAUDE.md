@@ -11,8 +11,8 @@ MVC + JPA 기반 `springboot-boilerplate` 의 반응형 버전으로, WebFlux �
 ## 빌드 & 실행
 
 ```bash
-docker compose up -d                # 인프라 기동 (PostgreSQL 15432, Redis 16380)
-./gradlew bootRun                   # 앱 실행 (포트 9092, context-path /api)
+docker compose up -d                # 인프라 기동 (PostgreSQL 5432, Redis 6379)
+./gradlew bootRun                   # 앱 실행 (포트 9091, context-path /api)
 ./gradlew build -x test             # 빌드
 ./gradlew checkstyleMain pmdMain    # 정적 분석
 ./gradlew clean test -Pcoverage     # 테스트 + 커버리지

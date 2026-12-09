@@ -211,8 +211,8 @@ public RouterFunction<ServerResponse> notificationRoutes(NotificationHandler han
 
 | 항목 | URL |
 |------|-----|
-| Swagger UI | `http://localhost:9092/api/swagger-ui.html` |
-| API Docs JSON | `http://localhost:9092/api/api-docs` |
+| Swagger UI | `http://localhost:9091/api/swagger-ui.html` |
+| API Docs JSON | `http://localhost:9091/api/api-docs` |
 
 > WebFlux의 base-path는 `spring.webflux.base-path: /api`로 설정되어 있다.
 > SpringDoc은 자동으로 base-path를 반영한다.

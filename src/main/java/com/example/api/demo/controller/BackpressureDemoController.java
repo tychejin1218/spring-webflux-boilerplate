@@ -21,9 +21,9 @@ import reactor.core.scheduler.Schedulers;
  *
  * <p>구독 시 curl 옵션:
  * <pre>
- *   curl -N "http://localhost:9092/api/demo/backpressure?strategy=buffer&amp;count=50"
- *   curl -N "http://localhost:9092/api/demo/backpressure?strategy=drop&amp;count=50"
- *   curl -N "http://localhost:9092/api/demo/backpressure?strategy=latest&amp;count=50"
+ *   curl -N "http://localhost:9091/api/demo/backpressure?strategy=buffer&amp;count=50"
+ *   curl -N "http://localhost:9091/api/demo/backpressure?strategy=drop&amp;count=50"
+ *   curl -N "http://localhost:9091/api/demo/backpressure?strategy=latest&amp;count=50"
  * </pre>
  *
  * <h2>전략별 동작 요약</h2>

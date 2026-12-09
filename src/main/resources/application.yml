@@ -1,6 +1,6 @@
 # SERVER 설정
 server:
-  port: 9092
+  port: 9091
   shutdown: graceful
 
 # SPRING 설정

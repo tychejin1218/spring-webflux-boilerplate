@@ -20,22 +20,24 @@ MVC + JPA 기반 `springboot-boilerplate` 의 반응형 버전으로, WebFlux �
 ## 빠른 시작
 
 ```bash
-# 1) 인프라 기동 (PostgreSQL 15432, Redis 16380)
+# 1) 인프라 기동 (PostgreSQL 5432, Redis 6379)
+#    docker-compose.yml 과 docker/init.sql, docker/init-sample.sql 은 네 보일러플레이트가 같은 내용으로 함께 쓴다.
+#    어느 저장소에서 띄워도 같은 컨테이너를 쓰고, 이 프로젝트는 그중 PostgreSQL 과 Redis 만 사용한다.
 docker compose up -d
 
-# 2) 앱 실행 (포트 9092, context-path /api)
+# 2) 앱 실행 (포트 9091, context-path /api)
 ./gradlew bootRun
 
 # 3) CRUD 동작 확인
-curl -X POST http://localhost:9092/api/articles \
+curl -X POST http://localhost:9091/api/articles \
   -H 'Content-Type: application/json' \
   -d '{"title":"hello","content":"WebFlux 첫 글입니다."}'
 
-curl http://localhost:9092/api/articles
-curl http://localhost:9092/api/articles/1
+curl http://localhost:9091/api/articles
+curl http://localhost:9091/api/articles/1
 
 # 4) Swagger UI
-open http://localhost:9092/api/swagger-ui.html
+open http://localhost:9091/api/swagger-ui.html
 ```
 
 ## 필수 환경변수
@@ -124,7 +126,7 @@ src/main/java/com/example/api/
 k6 시나리오 3종과 측정 방법을 [`docs/benchmarks/`](docs/benchmarks/README.md) 에 둔다. 측정 결과는 아직 싣지 않았다.
 
 ```bash
-k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9092/api
+k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9091/api
 ```
 
 시나리오 02 는 액세스 토큰과 외부 API 스텁이 필요하다. 준비 사항은 가이드를 참고한다.
@@ -143,20 +145,20 @@ k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://loca
 
 ```bash
 # 터미널 A — SSE 구독
-curl -N http://localhost:9092/api/notifications/sse
+curl -N http://localhost:9091/api/notifications/sse
 
 # 터미널 B — 알림 발행 (단일/다중 인스턴스 모두 전파)
-curl -X POST http://localhost:9092/api/notifications \
+curl -X POST http://localhost:9091/api/notifications \
   -H 'Content-Type: application/json' \
   -d '{"message":"실시간 알림 테스트"}'
 
 # 백프레셔 전략별 비교
-curl -N "http://localhost:9092/api/demo/backpressure?strategy=buffer&count=50"
-curl -N "http://localhost:9092/api/demo/backpressure?strategy=drop&count=50"
-curl -N "http://localhost:9092/api/demo/backpressure?strategy=latest&count=50"
+curl -N "http://localhost:9091/api/demo/backpressure?strategy=buffer&count=50"
+curl -N "http://localhost:9091/api/demo/backpressure?strategy=drop&count=50"
+curl -N "http://localhost:9091/api/demo/backpressure?strategy=latest&count=50"
 
 # WebSocket (wscat 또는 websocat 필요)
-websocat ws://localhost:9092/api/ws/notifications
+websocat ws://localhost:9091/api/ws/notifications
 > {"message":"WS로 발행"}
 ```
 
@@ -164,24 +166,24 @@ websocat ws://localhost:9092/api/ws/notifications
 
 ```bash
 # 회원가입
-curl -X POST http://localhost:9092/api/auth/sign-up \
+curl -X POST http://localhost:9091/api/auth/sign-up \
   -H 'Content-Type: application/json' \
   -d '{"email":"user@example.com","password":"P@ssw0rd!","name":"홍길동"}'
 
 # 로그인 → accessToken 저장
-TOKEN=$(curl -sX POST http://localhost:9092/api/auth/sign-in \
+TOKEN=$(curl -sX POST http://localhost:9091/api/auth/sign-in \
   -H 'Content-Type: application/json' \
   -d '{"email":"user@example.com","password":"P@ssw0rd!"}' \
   | jq -r '.data.accessToken')
 
 # 인증된 사용자로 게시글 작성
-curl -X POST http://localhost:9092/api/articles \
+curl -X POST http://localhost:9091/api/articles \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"title":"hello","content":"인증된 사용자의 첫 글"}'
 
 # 외부 API 호출 (Resilience4j 데코레이션 적용)
-curl http://localhost:9092/api/external/posts/1
+curl http://localhost:9091/api/external/posts/1
 ```
 
 ## 관련 자산

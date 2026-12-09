@@ -10,12 +10,12 @@
 //
 // 실행:
 //   k6 run docs/benchmarks/k6-scenarios/02-fanout-external.js \
-//     --env BASE_URL=http://localhost:9092/api --env TOKEN=<액세스 토큰>
+//     --env BASE_URL=http://localhost:9091/api --env TOKEN=<액세스 토큰>
 
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:9092/api';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:9091/api';
 const TOKEN = __ENV.TOKEN;
 
 if (!TOKEN) {

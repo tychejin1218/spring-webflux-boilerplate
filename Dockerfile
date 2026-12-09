@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY build/libs/app.jar app.jar
 
-EXPOSE 9092
+EXPOSE 9091
 
 # SPRING_PROFILES_ACTIVE 는 기본값 없음 — 실행 시 반드시 지정 (예: docker run -e SPRING_PROFILES_ACTIVE=prd ...)
 ENV JAVA_OPTS=""

@@ -1,17 +1,63 @@
-services:
+# 네 보일러플레이트가 함께 쓰는 로컬 인프라.
+# 이 파일과 docker/init.sql, docker/init-sample.sql 은 네 저장소에서 내용이 같다. 한쪽을 고치면 나머지도 같이 고친다.
+#   springboot-boilerplate, spring-webflux-boilerplate,
+#   kotlin-springboot-boilerplate, spring-react-boilerplate/springboot-boilerplate
+#
+# compose 프로젝트 이름이 같아서 어느 저장소에서 띄워도 같은 컨테이너와 볼륨을 쓴다.
+# 한 번 띄워 두면 네 프로젝트 모두 local 프로파일로 바로 실행된다 (앱 포트는 모두 9091 이라 한 번에 하나만 실행).
+#
+#   docker compose up -d    : 인프라 실행
+#   docker compose down     : 종료 (데이터 유지)
+#   docker compose down -v  : 종료 + 데이터 삭제 (스키마와 시드 데이터를 다시 만들 때)
+#
+# | 서비스     | 포트        | 쓰는 프로젝트                                       |
+# |------------|-------------|-----------------------------------------------------|
+# | MySQL      | 3306        | springboot(sample), kotlin·spring-react(boilerplate_db) |
+# | PostgreSQL | 5432        | webflux(app)                                        |
+# | Redis      | 6379        | 전체                                                |
+# | MailHog    | 1025, 8025  | kotlin, spring-react                                |
+# | MinIO      | 9000, 9001  | kotlin, spring-react                                |
+name: boilerplate
 
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: boilerplate-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: boilerplate_db
+      MYSQL_USER: boilerplate
+      MYSQL_PASSWORD: boilerplate
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 최초 실행 시에만 적용: boilerplate_db 테이블과 sample DB 를 만들고 시드 데이터를 넣는다
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-boilerplate_db.sql:ro
+      - ./docker/init-sample.sql:/docker-entrypoint-initdb.d/02-sample.sql:ro
+    # skip-character-set-client-handshake: 초기화 스크립트의 한글 시드 데이터가 깨지지 않게 한다
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 스키마는 webflux 앱이 기동할 때 Flyway 로 만든다
   postgres:
     image: postgres:latest
-    container_name: webflux-postgres
+    container_name: boilerplate-postgres
     environment:
       POSTGRES_DB: app
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
-      TZ: Asia/Seoul
     ports:
-      - "15432:5432"
+      - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app"]
       interval: 5s
@@ -19,19 +65,47 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
-    container_name: webflux-redis
+    image: redis:7.0
+    container_name: boilerplate-redis
     ports:
-      - "16380:6379"
-    command: redis-server --appendonly yes
+      - "6379:6379"
     volumes:
-      - redis-data:/data
+      - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  mailhog:
+    image: mailhog/mailhog
+    container_name: boilerplate-mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # 웹 UI (http://localhost:8025)
+
+  minio:
+    # minio/minio 공개 이미지는 배포가 중단되어 Chainguard 가 같은 바이너리로 빌드한 이미지를 쓴다 (latest 만 무료)
+    image: cgr.dev/chainguard/minio:latest
+    container_name: boilerplate-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"  # S3 API
+      - "9001:9001"  # 웹 콘솔 (http://localhost:9001)
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      # 이미지에 curl 이 없으므로 내장된 mc 로 준비 상태를 확인한다
+      test: ["CMD-SHELL", "mc alias set local http://localhost:9000 \"$$MINIO_ROOT_USER\" \"$$MINIO_ROOT_PASSWORD\" >/dev/null && mc ready local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
-  postgres-data:
-  redis-data:
+  mysql_data:
+  postgres_data:
+  redis_data:
+  minio_data:

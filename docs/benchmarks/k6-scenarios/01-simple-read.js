@@ -6,12 +6,12 @@
 // 준비: article 테이블에 id 1~100 데이터가 있어야 한다 (없으면 대부분 404)
 //
 // 실행:
-//   k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9092/api
+//   k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9091/api
 
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:9092/api';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:9091/api';
 
 export const options = {
   stages: [

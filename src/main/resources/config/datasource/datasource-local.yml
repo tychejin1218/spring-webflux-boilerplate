@@ -1,7 +1,7 @@
 spring:
   # R2DBC — 런타임 반응형 접근
   r2dbc:
-    url: r2dbc:postgresql://localhost:15432/app
+    url: r2dbc:postgresql://localhost:5432/app
     username: app
     # 로컬 전용 (docker-compose.yml 의 POSTGRES_PASSWORD 와 일치)
     password: ${DB_PASSWORD:app}
@@ -15,7 +15,7 @@ spring:
 
   # 부트스트랩 마이그레이션 전용 JDBC (Flyway만 사용)
   datasource:
-    url: jdbc:postgresql://localhost:15432/app
+    url: jdbc:postgresql://localhost:5432/app
     username: app
     # 로컬 전용 (docker-compose.yml 의 POSTGRES_PASSWORD 와 일치)
     password: ${DB_PASSWORD:app}
@@ -29,7 +29,7 @@ spring:
   # Flyway 는 전용 JDBC 접속 정보(spring.flyway.url/user/password)로 직접 연결한다
   flyway:
     enabled: true
-    url: jdbc:postgresql://localhost:15432/app
+    url: jdbc:postgresql://localhost:5432/app
     user: app
     # 로컬 전용
     password: ${DB_PASSWORD:app}
@@ -40,7 +40,7 @@ spring:
   data:
     redis:
       host: localhost
-      port: 16380
+      port: 6379
       timeout: 10s
       lettuce:
         pool:

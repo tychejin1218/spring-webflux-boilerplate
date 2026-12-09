@@ -6,12 +6,12 @@
 // 주의: 이 저장소만으로는 MVC 와 비교할 수 없다 (같은 SSE 엔드포인트를 가진 MVC 앱이 필요)
 //
 // 실행:
-//   k6 run docs/benchmarks/k6-scenarios/03-sustained-connections.js --env BASE_URL=http://localhost:9092/api
+//   k6 run docs/benchmarks/k6-scenarios/03-sustained-connections.js --env BASE_URL=http://localhost:9091/api
 
 import http from 'k6/http';
 import { check } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:9092/api';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:9091/api';
 
 export const options = {
   scenarios: {

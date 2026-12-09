@@ -47,7 +47,7 @@ multi-document YAML의 `spring.config.activate.on-profile: "profiles-local"` 섹
 ```yaml
 spring:
   r2dbc:
-    url: r2dbc:postgresql://localhost:15432/app
+    url: r2dbc:postgresql://localhost:5432/app
     username: app
     password: app
     pool:
@@ -64,7 +64,7 @@ R2DBC는 마이그레이션 미지원 → 기동 시 JDBC로 Flyway 실행 후 �
 ```yaml
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:15432/app
+    url: jdbc:postgresql://localhost:5432/app
     username: app
     password: app
     driver-class-name: org.postgresql.Driver
@@ -75,7 +75,7 @@ spring:
 
   flyway:
     enabled: true
-    url: jdbc:postgresql://localhost:15432/app   # 필수 — 아래 참고
+    url: jdbc:postgresql://localhost:5432/app   # 필수 — 아래 참고
     user: app
     password: ${DB_PASSWORD:app}
     baseline-on-migrate: true
@@ -97,7 +97,7 @@ spring:
   data:
     redis:
       host: localhost
-      port: 16380
+      port: 6379
       timeout: 10s
       lettuce:
         pool:
@@ -229,7 +229,7 @@ resilience4j:
 ## 인프라 (Docker)
 
 ```bash
-docker compose up -d    # PostgreSQL 15-alpine:15432 + Redis 7-alpine:16380
+docker compose up -d    # PostgreSQL 5432 + Redis 6379 (네 보일러플레이트 공용 환경)
 ```
 
 `docker-compose.yml`에서 PostgreSQL은 헬스체크(`pg_isready`)로 준비 상태 확인, Redis는 `redis-cli ping`.

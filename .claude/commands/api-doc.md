@@ -168,8 +168,8 @@ public GroupedOpenApi articleApi() {
 
 ## 접근 URL (local/dev/stg)
 
-- Swagger UI: `http://localhost:9092/api/swagger-ui.html`
-- API Docs JSON: `http://localhost:9092/api/api-docs`
+- Swagger UI: `http://localhost:9091/api/swagger-ui.html`
+- API Docs JSON: `http://localhost:9091/api/api-docs`
 
 ---
 

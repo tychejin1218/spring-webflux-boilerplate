@@ -6,7 +6,7 @@
 - [x] build.gradle (WebFlux + R2DBC + Reactive Redis + Resilience4j + SpringDoc)
 - [x] Gradle Wrapper 복사
 - [x] Checkstyle + PMD 설정 복사
-- [x] docker-compose.yml (PostgreSQL 15432, Redis 16380)
+- [x] docker-compose.yml (PostgreSQL 5432, Redis 6379)
 - [x] Dockerfile
 - [x] application.yml + 프로파일 4종 (local/dev/stg/prd)
 - [x] ApiApplication + logback-spring.xml

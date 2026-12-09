@@ -19,7 +19,7 @@ WebFlux 의 특성이 드러나는 조건과 드러나지 않는 조건을 직�
 # k6 설치 (macOS)
 brew install k6
 
-# 인프라와 앱 실행 (포트 9092)
+# 인프라와 앱 실행 (포트 9091)
 docker compose up -d
 ./gradlew bootRun
 ```
@@ -34,13 +34,13 @@ docker compose up -d
 
 ```bash
 k6 run docs/benchmarks/k6-scenarios/01-simple-read.js \
-  --env BASE_URL=http://localhost:9092/api
+  --env BASE_URL=http://localhost:9091/api
 
 k6 run docs/benchmarks/k6-scenarios/02-fanout-external.js \
-  --env BASE_URL=http://localhost:9092/api --env TOKEN=<액세스 토큰>
+  --env BASE_URL=http://localhost:9091/api --env TOKEN=<액세스 토큰>
 
 k6 run docs/benchmarks/k6-scenarios/03-sustained-connections.js \
-  --env BASE_URL=http://localhost:9092/api
+  --env BASE_URL=http://localhost:9091/api
 ```
 
 k6 가 출력하는 요약에서 RPS(`http_reqs`), 지연(`http_req_duration` 의 p50, p95, p99), 에러율(`http_req_failed`)을 본다.
