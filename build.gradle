@@ -75,9 +75,9 @@ dependencies {
     implementation "io.github.resilience4j:resilience4j-reactor:${resilience4jVersion}"
 
     // JJWT (인증 토큰)
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 
     // SpringDoc OpenAPI (WebFlux)
     implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.2.1'
@@ -89,7 +89,7 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 
     // Apache Commons Lang
-    implementation 'org.apache.commons:commons-lang3:3.18.0'
+    implementation 'org.apache.commons:commons-lang3:3.22.0'
 
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
