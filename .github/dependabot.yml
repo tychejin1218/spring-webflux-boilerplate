@@ -1,0 +1,31 @@
+# 의존성 자동 업데이트 (Dependabot)
+#
+# 매주 월요일에 업데이트 PR 을 연다. 마이너·패치는 PR 하나로 묶고 메이저는 따로 연다.
+# docker-compose.yml 은 네 보일러플레이트가 같은 내용을 함께 쓰므로 대상에서 뺀다.
+# Checkstyle, PMD, JaCoCo 의 toolVersion 은 Dependabot 이 올리지 않으므로 직접 올린다.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    groups:
+      gradle-minor-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    groups:
+      actions-minor-patch:
+        update-types:
+          - minor
+          - patch
