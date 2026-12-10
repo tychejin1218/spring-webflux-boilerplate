@@ -45,7 +45,7 @@ com.example.api/
 │   ├── dto/AuthDto.java                          # RegisterRequest, LoginRequest, TokenResponse
 │   └── jwt/
 │       ├── JwtProperties.java                    # @ConfigurationProperties("jwt")
-│       ├── JwtProvider.java                      # jjwt 0.12.6 기반 토큰 발급·검증
+│       ├── JwtProvider.java                      # jjwt 0.13.0 기반 토큰 발급·검증
 │       └── JwtAuthenticationWebFilter.java       # Bearer 토큰 → ReactiveSecurityContext 주입
 │
 ├── domain/                          # 도메인 (Entity + Reactive Repository)

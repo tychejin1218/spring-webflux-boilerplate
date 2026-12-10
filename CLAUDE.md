@@ -3,7 +3,7 @@
 Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트.
 MVC + JPA 기반 `springboot-boilerplate` 의 반응형 버전으로, WebFlux 와 R2DBC 로 논블로킹 I/O 를 구성한다.
 
-- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.3**
+- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.9**
 - **Spring WebFlux** + **Spring Data R2DBC (PostgreSQL 15)** + **Reactive Redis**
 - **Spring Security Reactive** + **Resilience4j** + **SpringDoc OpenAPI WebFlux**
 - **Checkstyle 12.3.1** + **PMD 7.21.0** + **JaCoCo 0.8.14**

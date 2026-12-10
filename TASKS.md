@@ -23,7 +23,7 @@
 
 - [x] ContextHolder (Reactor Context 유틸 — traceId/userId 전파)
 - [x] SchedulerProvider (boundedElastic·parallel 스케줄러 가이드)
-- [x] JwtProperties + JwtProvider (jjwt 0.12.6 기반 토큰 발급/검증)
+- [x] JwtProperties + JwtProvider (jjwt 0.13.0 기반 토큰 발급/검증)
 - [x] Member 도메인 (Entity, Repository) + Flyway V2 마이그레이션
 - [x] Auth 패키지 (회원가입 + 로그인 + TokenResponse)
 - [x] JwtAuthenticationWebFilter + ReactiveSecurityConfig 갱신 (보호 경로 분리, BCryptPasswordEncoder 빈)

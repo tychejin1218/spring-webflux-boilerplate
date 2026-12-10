@@ -8,7 +8,7 @@ MVC + JPA 기반 `springboot-boilerplate` 의 반응형 버전으로, WebFlux �
 
 ## 핵심 스택
 
-- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.3**
+- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.9**
 - **Spring WebFlux** (Reactor 기반 반응형 웹)
 - **Spring Data R2DBC** + **PostgreSQL 15**
 - **Reactive Redis** (Lettuce)
