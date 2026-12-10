@@ -32,7 +32,7 @@ jobs:
           java-version: "25"
 
       - name: Set up Gradle (캐시 포함)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # 테스트는 -Pcoverage 옵션이 있을 때만 실행된다 (build.gradle 참조)
       # Repository 테스트는 Testcontainers 로 PostgreSQL 을 직접 띄운다 (러너에 Docker 기본 포함)
