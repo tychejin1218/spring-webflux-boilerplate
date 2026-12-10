@@ -21,6 +21,7 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.MethodNotAllowedException;
 import org.springframework.web.server.ServerWebInputException;
 import org.springframework.web.server.UnsupportedMediaTypeStatusException;
@@ -108,7 +109,21 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
       return handleMediaTypeException(ex, method, path);
     }
 
+    if (throwable instanceof NoResourceFoundException) {
+      return handleNoResourceFoundException(method, path);
+    }
+
     return handleUnknownException(throwable, method, path);
+  }
+
+  /**
+   * 요청 URL 미존재 처리 (매핑된 핸들러도 정적 자원도 없을 때)
+   */
+  private Mono<ServerResponse> handleNoResourceFoundException(String method, String path) {
+    log.warn("handleNoResourceFoundException: {} {}", method, path);
+    return writeResponse(
+        ApiStatus.SYSTEM_NO_HANDLER_FOUND.getHttpStatus(),
+        ErrorResponse.of(ApiStatus.SYSTEM_NO_HANDLER_FOUND, method, path));
   }
 
   /**
@@ -137,7 +152,7 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
     log.warn("handleValidationException: {} {} - {}", method, path, ex.getMessage());
     return writeResponse(
         HttpStatus.BAD_REQUEST,
-        ErrorResponse.of(ApiStatus.METHOD_ARGUMENT_NOT_VALID, method, path));
+        ErrorResponse.of(ApiStatus.VALIDATION_METHOD_ARGUMENT_INVALID, method, path));
   }
 
   /**
@@ -148,7 +163,7 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
     log.warn("handleInputException: {} {} - {}", method, path, ex.getMessage());
     return writeResponse(
         HttpStatus.BAD_REQUEST,
-        ErrorResponse.of(ApiStatus.MISSING_REQUEST_PARAMETER, method, path));
+        ErrorResponse.of(ApiStatus.VALIDATION_PARAMETER_MISSING, method, path));
   }
 
   /**
@@ -159,7 +174,7 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
     log.warn("handleMethodNotAllowedException: {} {} - {}", method, path, ex.getMessage());
     return writeResponse(
         HttpStatus.METHOD_NOT_ALLOWED,
-        ErrorResponse.of(ApiStatus.HTTP_REQUEST_METHOD_NOT_SUPPORTED, method, path));
+        ErrorResponse.of(ApiStatus.SYSTEM_METHOD_NOT_SUPPORTED, method, path));
   }
 
   /**
@@ -170,7 +185,7 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
     log.warn("handleMediaTypeException: {} {} - {}", method, path, ex.getMessage());
     return writeResponse(
         HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-        ErrorResponse.of(ApiStatus.HTTP_MEDIA_TYPE_NOT_SUPPORTED, method, path));
+        ErrorResponse.of(ApiStatus.SYSTEM_MEDIA_TYPE_NOT_SUPPORTED, method, path));
   }
 
   /**
@@ -181,7 +196,7 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
     log.error("handleUnknownException: {} {}", method, path, throwable);
     return writeResponse(
         HttpStatus.INTERNAL_SERVER_ERROR,
-        ErrorResponse.of(ApiStatus.INTERNAL_SERVER_ERROR, method, path));
+        ErrorResponse.of(ApiStatus.SYSTEM_INTERNAL_ERROR, method, path));
   }
 
   /**

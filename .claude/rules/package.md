@@ -140,7 +140,7 @@ public class {패키지명}Service {
   public Mono<XxxResponse> getXxx(Long id) {
     return repository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.RESOURCE_NOT_FOUND)))
         .map(XxxResponse::from);
   }
 
@@ -156,7 +156,7 @@ public class {패키지명}Service {
   public Mono<XxxResponse> updateXxx(Long id, UpdateXxxRequest request) {
     return repository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.RESOURCE_NOT_FOUND)))
         .map(entity -> entity.update(/* fields */))
         .flatMap(repository::save)   // ← 명시적 save
         .map(XxxResponse::from);
@@ -172,8 +172,8 @@ public class {패키지명}Service {
 
 **예외 처리**:
 ```java
-throw new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND);
-throw new ApiException(HttpStatus.BAD_REQUEST, ApiStatus.CUSTOM_EXCEPTION, "상세 메시지");
+throw new ApiException(ApiStatus.RESOURCE_NOT_FOUND);
+throw new ApiException(ApiStatus.SYSTEM_CUSTOM_EXCEPTION, "상세 메시지");
 ```
 
 또는 반응형 체인 내:

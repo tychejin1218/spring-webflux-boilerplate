@@ -115,7 +115,7 @@ public class ArticleService {
   public Mono<ArticleDto.ArticleResponse> getArticle(Long id) {
     return articleRepository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.RESOURCE_NOT_FOUND)))
         .map(ArticleDto.ArticleResponse::from);
   }
 
@@ -125,7 +125,7 @@ public class ArticleService {
       Long id, ArticleDto.UpdateArticleRequest request) {
     return articleRepository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.RESOURCE_NOT_FOUND)))
         .map(article -> article.update(request.getTitle(), request.getContent()))
         .flatMap(articleRepository::save)        // ← 변경 후 명시적 save
         .map(ArticleDto.ArticleResponse::from);

@@ -26,7 +26,7 @@ docker compose up -d
 
 - **시나리오 01**: `article` 테이블에 id 1~100 데이터가 있어야 한다. 없으면 대부분 404 로 응답해 조회 성능을 재지 못한다.
 - **시나리오 02**: 두 가지를 먼저 준비한다.
-  - `/external/**` 는 인증이 필요하다. `POST /auth/sign-in` 으로 받은 액세스 토큰을 `--env TOKEN=...` 으로 넘긴다.
+  - `/external/**` 는 인증이 필요하다. `POST /auth/login` 으로 받은 액세스 토큰을 `--env TOKEN=...` 으로 넘긴다.
   - 기본 외부 API 주소는 공개 서비스(`jsonplaceholder.typicode.com`)다. **공개 서비스에 부하를 걸지 않도록** 로컬에 지연을 흉내 내는 스텁 서버를 띄우고 `EXTERNAL_API_BASE_URL` 로 바꾼 뒤 실행한다.
 - **시나리오 03**: k6 의 HTTP 요청으로 SSE 를 흉내 내므로 커넥션 유지 여부만 확인할 수 있다. 이벤트 수신까지 검증하려면 별도 도구가 필요하다.
 

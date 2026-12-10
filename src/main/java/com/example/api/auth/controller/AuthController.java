@@ -22,16 +22,16 @@ public class AuthController implements AuthControllerDocs {
   private final AuthService authService;
 
   @Override
-  @PostMapping("/sign-up")
-  public Mono<BaseResponse<AuthDto.TokenResponse>> signUp(
-      @Valid @RequestBody AuthDto.SignUpRequest request) {
-    return authService.signUp(request).map(BaseResponse::ok);
+  @PostMapping("/register")
+  public Mono<BaseResponse<AuthDto.TokenResponse>> register(
+      @Valid @RequestBody AuthDto.RegisterRequest request) {
+    return authService.register(request).map(BaseResponse::ok);
   }
 
   @Override
-  @PostMapping("/sign-in")
-  public Mono<BaseResponse<AuthDto.TokenResponse>> signIn(
-      @Valid @RequestBody AuthDto.SignInRequest request) {
-    return authService.signIn(request).map(BaseResponse::ok);
+  @PostMapping("/login")
+  public Mono<BaseResponse<AuthDto.TokenResponse>> login(
+      @Valid @RequestBody AuthDto.LoginRequest request) {
+    return authService.login(request).map(BaseResponse::ok);
   }
 }

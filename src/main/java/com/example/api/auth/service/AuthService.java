@@ -8,7 +8,6 @@ import com.example.api.domain.entity.Member;
 import com.example.api.domain.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,12 +38,12 @@ public class AuthService {
    * @return 토큰 응답
    */
   @Transactional
-  public Mono<AuthDto.TokenResponse> signUp(AuthDto.SignUpRequest request) {
+  public Mono<AuthDto.TokenResponse> register(AuthDto.RegisterRequest request) {
     return memberRepository.existsActiveByEmail(request.getEmail())
         .flatMap(exists -> {
           if (Boolean.TRUE.equals(exists)) {
             return Mono.error(
-                new ApiException(HttpStatus.CONFLICT, ApiStatus.DUPLICATED_REQUEST));
+                new ApiException(ApiStatus.MEMBER_EMAIL_DUPLICATED));
           }
           Member member = Member.of(
               request.getEmail(),
@@ -52,7 +51,7 @@ public class AuthService {
               request.getName());
           return memberRepository.save(member);
         })
-        .doOnNext(saved -> log.debug("signUp: id={}, email={}", saved.getId(), saved.getEmail()))
+        .doOnNext(saved -> log.debug("register: id={}, email={}", saved.getId(), saved.getEmail()))
         .map(this::issueTokens);
   }
 
@@ -63,14 +62,14 @@ public class AuthService {
    * @return 토큰 응답
    */
   @Transactional(readOnly = true)
-  public Mono<AuthDto.TokenResponse> signIn(AuthDto.SignInRequest request) {
+  public Mono<AuthDto.TokenResponse> login(AuthDto.LoginRequest request) {
     return memberRepository.findActiveByEmail(request.getEmail())
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.UNAUTHORIZED, ApiStatus.UNAUTHORIZED)))
+            new ApiException(ApiStatus.AUTH_LOGIN_FAILED)))
         .flatMap(member -> {
           if (!passwordEncoder.matches(request.getPassword(), member.getPassword())) {
             return Mono.error(
-                new ApiException(HttpStatus.UNAUTHORIZED, ApiStatus.UNAUTHORIZED));
+                new ApiException(ApiStatus.AUTH_LOGIN_FAILED));
           }
           return Mono.just(member);
         })

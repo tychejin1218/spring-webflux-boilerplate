@@ -59,7 +59,7 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 3. 조회 메서드: `@Transactional(readOnly = true)`
 4. 변경 메서드: `@Transactional` (R2DBC 트랜잭션)
 5. 컨트롤러 응답: `Mono<BaseResponse<T>>` 또는 `Flux<T>`
-6. 예외: `throw new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)` 패턴
+6. 예외: `throw new ApiException(ApiStatus.RESOURCE_NOT_FOUND)` 패턴
 7. Entity는 `domain/entity/`에, R2DBC Repository는 `domain/repository/`에 배치
 8. `System.out.println` 금지 — `@Slf4j` + `log.*` 사용
 9. **Jackson 3.x** — `tools.jackson.*` 패키지 사용 (Spring Boot 4)

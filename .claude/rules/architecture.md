@@ -42,7 +42,7 @@ com.example.api/
 ├── auth/                            # 인증 패키지
 │   ├── controller/{AuthController, AuthControllerDocs}.java
 │   ├── service/AuthService.java                  # 회원가입·로그인 → 토큰 발급
-│   ├── dto/AuthDto.java                          # SignUpRequest, SignInRequest, TokenResponse
+│   ├── dto/AuthDto.java                          # RegisterRequest, LoginRequest, TokenResponse
 │   └── jwt/
 │       ├── JwtProperties.java                    # @ConfigurationProperties("jwt")
 │       ├── JwtProvider.java                      # jjwt 0.12.6 기반 토큰 발급·검증

@@ -68,7 +68,7 @@ class ArticleServiceTest {
     StepVerifier.create(articleService.getArticle(1L))
         .expectErrorSatisfies(error -> {
           ApiException ex = (ApiException) error;
-          assertEquals(ApiStatus.NOT_FOUND, ex.getApiStatus());
+          assertEquals(ApiStatus.RESOURCE_NOT_FOUND, ex.getApiStatus());
         })
         .verify();
   }
@@ -119,7 +119,7 @@ class ArticleControllerTest {
         .exchange()
         .expectStatus().isOk()
         .expectBody()
-        .jsonPath("$.statusCode").isEqualTo("200")
+        .jsonPath("$.statusCode").isEqualTo("OK")
         .jsonPath("$.data.title").isEqualTo("제목");
   }
 }

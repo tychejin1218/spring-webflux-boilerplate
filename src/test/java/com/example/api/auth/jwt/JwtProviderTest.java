@@ -64,7 +64,7 @@ class JwtProviderTest {
     try {
       jwtProvider.parseUserId("not.a.valid.jwt");
     } catch (ApiException e) {
-      assertThat(e.getApiStatus()).isEqualTo(ApiStatus.UNAUTHORIZED);
+      assertThat(e.getApiStatus()).isEqualTo(ApiStatus.AUTH_UNAUTHORIZED);
       return;
     }
     throw new AssertionError("ApiException 발생 예상");

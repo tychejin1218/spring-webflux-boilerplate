@@ -22,7 +22,7 @@
 | `insertXXX` | 저장 | `insertArticle()` |
 | `updateXXX` | 수정 | `updateArticle()` |
 | `deleteXXX` | 삭제 | `deleteArticle()` |
-| `signUp` / `signIn` | 인증 액션 (auth 패키지 전용) | `signUp()` |
+| `register` / `login` | 인증 액션 (auth 패키지 전용) | `register()` |
 | `publish` / `subscribe` | 메시지 발행/구독 (notification 등) | `publish()` |
 
 > **목록 조회 시 `getXXXs` 형태 사용 금지** — 반드시 `getXXXList`
@@ -101,7 +101,7 @@ return articleService.getArticleList(ArticleDto.ArticleListRequest.of(authorId))
 
 - 리소스는 **명사** 사용 (동사 금지)
 - 단수: 개별 리소스 / 복수: 컬렉션
-- 동작(action) 엔드포인트에만 예외적으로 동사 사용 (`/auth/sign-in`)
+- 동작(action) 엔드포인트에만 예외적으로 동사 사용 (`/auth/login`)
 
 ### URL 규칙
 

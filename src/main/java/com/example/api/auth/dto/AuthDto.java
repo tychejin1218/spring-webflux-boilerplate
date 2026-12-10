@@ -22,7 +22,7 @@ public class AuthDto {
   @NoArgsConstructor
   @AllArgsConstructor
   @Schema(description = "회원가입 요청")
-  public static class SignUpRequest {
+  public static class RegisterRequest {
 
     @Schema(description = "이메일", example = "user@example.com")
     @NotBlank
@@ -48,7 +48,7 @@ public class AuthDto {
   @NoArgsConstructor
   @AllArgsConstructor
   @Schema(description = "로그인 요청")
-  public static class SignInRequest {
+  public static class LoginRequest {
 
     @Schema(description = "이메일", example = "user@example.com")
     @NotBlank

@@ -35,7 +35,7 @@ class ArticleControllerTest {
   }
 
   @Test
-  @DisplayName("GET /articles/{id} — 정상 조회 시 statusCode=200 + 데이터 반환")
+  @DisplayName("GET /articles/{id} — 정상 조회 시 statusCode=OK + 데이터 반환")
   void getArticle_returns_ok() {
     ArticleDto.ArticleResponse response = ArticleDto.ArticleResponse.builder()
         .id(1L).title("제목").content("본문").authorId(1L).viewCount(0L).build();
@@ -45,7 +45,7 @@ class ArticleControllerTest {
         .exchange()
         .expectStatus().isOk()
         .expectBody()
-        .jsonPath("$.statusCode").isEqualTo("200")
+        .jsonPath("$.statusCode").isEqualTo("OK")
         .jsonPath("$.data.title").isEqualTo("제목");
   }
 

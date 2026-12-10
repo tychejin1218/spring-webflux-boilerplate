@@ -139,7 +139,8 @@ k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://loca
 
 - `ContextHolderTest`, `JwtProviderTest`, `ArticleServiceTest`, `AuthServiceTest` — Mockito + StepVerifier
 - `ArticleControllerTest` — `WebTestClient.bindToController`
-- `ArticleRepositoryTest` — `@SpringBootTest` + Testcontainers PostgreSQL
+- `ArticleRepositoryTest` — `@DataR2dbcTest` + Testcontainers PostgreSQL
+- `ApiFlowIntegrationTest` — `@SpringBootTest` + `IntegrationTestSupport`(Testcontainers PostgreSQL, Redis)로 가입 → 로그인 → 게시글 작성 → 조회 흐름 확인
 
 ## Phase 3 주요 엔드포인트
 
@@ -166,12 +167,12 @@ websocat ws://localhost:9091/api/ws/notifications
 
 ```bash
 # 회원가입
-curl -X POST http://localhost:9091/api/auth/sign-up \
+curl -X POST http://localhost:9091/api/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"email":"user@example.com","password":"P@ssw0rd!","name":"홍길동"}'
 
 # 로그인 → accessToken 저장
-TOKEN=$(curl -sX POST http://localhost:9091/api/auth/sign-in \
+TOKEN=$(curl -sX POST http://localhost:9091/api/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"user@example.com","password":"P@ssw0rd!"}' \
   | jq -r '.data.accessToken')

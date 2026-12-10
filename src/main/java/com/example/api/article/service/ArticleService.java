@@ -8,7 +8,6 @@ import com.example.api.domain.entity.Article;
 import com.example.api.domain.repository.ArticleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -37,7 +36,7 @@ public class ArticleService {
   public Mono<ArticleDto.ArticleResponse> getArticle(Long id) {
     return articleRepository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
         .map(ArticleDto.ArticleResponse::from);
   }
 
@@ -86,7 +85,7 @@ public class ArticleService {
       Long id, ArticleDto.UpdateArticleRequest request) {
     return articleRepository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
         .map(article -> article.update(request.getTitle(), request.getContent()))
         .flatMap(articleRepository::save)
         .map(ArticleDto.ArticleResponse::from);
@@ -102,7 +101,7 @@ public class ArticleService {
   public Mono<Void> deleteArticle(Long id) {
     return articleRepository.findActiveById(id)
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+            new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
         .map(Article::softDelete)
         .flatMap(articleRepository::save)
         .then();

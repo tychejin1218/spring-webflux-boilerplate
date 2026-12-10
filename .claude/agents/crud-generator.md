@@ -67,14 +67,14 @@ Response DTO에 `from(Entity)` 정적 팩토리 필수.
 - 조회: `@Transactional(readOnly = true)` 필수
 - 변경: `@Transactional` + 명시적 `repository.save(entity)` 호출
 - 인증된 사용자 ID: `ContextHolder.requireUserId()` 사용 (insert·update 시)
-- 예외: `Mono.error(new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND))`
+- 예외: `Mono.error(new ApiException(ApiStatus.RESOURCE_NOT_FOUND))`
 - 반환 타입: `Mono<XxxResponse>` 또는 `Flux<XxxResponse>`
 
 ```java
 @Transactional(readOnly = true)
 public Mono<XxxResponse> getXxx(Long id) {
   return xxxRepository.findActiveById(id)
-      .switchIfEmpty(Mono.error(new ApiException(HttpStatus.NOT_FOUND, ApiStatus.NOT_FOUND)))
+      .switchIfEmpty(Mono.error(new ApiException(ApiStatus.RESOURCE_NOT_FOUND)))
       .map(XxxResponse::from);
 }
 ```

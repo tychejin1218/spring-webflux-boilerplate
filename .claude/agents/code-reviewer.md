@@ -70,7 +70,7 @@ model: sonnet
   - 조회: `@Transactional(readOnly = true)`
   - 변경: `@Transactional` + 명시적 `save`
 - **응답**: `BaseResponse.ok(data)` 또는 `BaseResponse.ok()`만 사용
-- **예외**: `throw new ApiException(HttpStatus.XXX, ApiStatus.XXX)` 또는 `Mono.error(new ApiException(...))`
+- **예외**: `throw new ApiException(ApiStatus.XXX)` 또는 `Mono.error(new ApiException(...))`
 - **DTO**: outer class 내 static inner class + 정적 팩토리(`from`/`of`)
 - **Jackson**: `tools.jackson.*` 패키지 (Jackson 3) — `com.fasterxml.jackson.*` 사용 시 지적
 - **Checkstyle**: Google Java Style (2칸 들여쓰기)

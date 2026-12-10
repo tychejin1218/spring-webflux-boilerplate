@@ -35,7 +35,7 @@ class ArticleControllerTest {
 - `WebTestClient.bindToController(...)`로 Spring 컨텍스트 없이 컨트롤러 바인딩 — 빠름
 - 요청 검증: `webTestClient.get/post/put/delete().uri(...).exchange()`
 - 응답 검증: `expectStatus()`, `expectBody().jsonPath(...)`
-- BaseResponse 구조: `jsonPath("$.statusCode").isEqualTo("200")`, `jsonPath("$.data.field").isEqualTo(value)`
+- BaseResponse 구조: `jsonPath("$.statusCode").isEqualTo("OK")`, `jsonPath("$.data.field").isEqualTo(value)`
 
 ## Repository 통합 테스트 (Testcontainers)
 

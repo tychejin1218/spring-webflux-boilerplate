@@ -57,7 +57,7 @@ class ArticleServiceTest {
     StepVerifier.create(articleService.getArticle(1L))
         .expectErrorSatisfies(error -> {
           ApiException ex = (ApiException) error;
-          if (ex.getApiStatus() != ApiStatus.NOT_FOUND) {
+          if (ex.getApiStatus() != ApiStatus.ARTICLE_NOT_FOUND) {
             throw new AssertionError("NOT_FOUND 예상, got " + ex.getApiStatus());
           }
         })
@@ -116,7 +116,7 @@ class ArticleServiceTest {
     StepVerifier.create(articleService.insertArticle(request))
         .expectErrorSatisfies(error -> {
           ApiException ex = (ApiException) error;
-          if (ex.getApiStatus() != ApiStatus.UNAUTHORIZED) {
+          if (ex.getApiStatus() != ApiStatus.AUTH_UNAUTHORIZED) {
             throw new AssertionError("UNAUTHORIZED 예상");
           }
         })

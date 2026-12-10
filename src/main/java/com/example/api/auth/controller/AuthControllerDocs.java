@@ -30,7 +30,7 @@ public interface AuthControllerDocs {
       @ApiResponse(responseCode = "409", description = "이메일 중복",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
-  Mono<BaseResponse<AuthDto.TokenResponse>> signUp(AuthDto.SignUpRequest request);
+  Mono<BaseResponse<AuthDto.TokenResponse>> register(AuthDto.RegisterRequest request);
 
   /**
    * 로그인
@@ -44,5 +44,5 @@ public interface AuthControllerDocs {
       @ApiResponse(responseCode = "401", description = "인증 실패",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
-  Mono<BaseResponse<AuthDto.TokenResponse>> signIn(AuthDto.SignInRequest request);
+  Mono<BaseResponse<AuthDto.TokenResponse>> login(AuthDto.LoginRequest request);
 }

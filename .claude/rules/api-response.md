@@ -8,106 +8,87 @@ paths:
 ## 서버 설정
 
 - **포트**: 9091
-- **Context Path**: `/api`
+- **Base Path**: `/api`
 - **Base URL**: `http://localhost:9091/api`
 
 ## 성공 응답
 
-`BaseResponse<T>` 래퍼를 사용하여 응답 반환.
+`BaseResponse<T>` 래퍼로 감싸 `Mono` 로 반환한다.
 
 ```java
-// Controller에서 사용
-@GetMapping("/sample/member/{id}")
-public BaseResponse<SampleDto.MemberResponse> getMember(@PathVariable long id) {
-    SampleDto.MemberResponse response = sampleService.getMember(...);
-    return BaseResponse.ok(response);          // 기본 사용
-    // return BaseResponse.ok(response).message("커스텀 메시지");  // 메시지 커스텀
+@GetMapping("/{id}")
+public Mono<BaseResponse<ArticleDto.ArticleResponse>> getArticle(@PathVariable Long id) {
+  return articleService.getArticle(id).map(BaseResponse::ok);
 }
 ```
 
 ```json
 {
-  "statusCode": "200",
+  "statusCode": "OK",
   "message": "성공",
-  "data": { "id": 1, "name": "admin", "email": "admin@example.com" }
+  "data": { "id": 1, "title": "hello" }
 }
 ```
 
 ## 에러 응답
 
-`ExceptionAdvice`(@RestControllerAdvice)에서 자동 처리. `ErrorResponse` 형식 반환.
+`GlobalErrorWebExceptionHandler` 가 예외를 `ErrorResponse` 로 바꿔 반환한다.
 
 ```json
 {
-  "statusCode": "804",
-  "message": "존재하지 않는 정보입니다.",
+  "statusCode": "ARTICLE_NOT_FOUND",
+  "message": "존재하지 않는 게시글입니다.",
   "method": "GET",
-  "path": "/api/sample/member/4",
+  "path": "/api/articles/4",
   "timestamp": "20250415145457"
 }
 ```
 
 ## 예외 발생 방법
 
+HTTP 상태는 `ApiStatus` 에 묶여 있으므로 던지는 곳에서 지정하지 않는다.
+
 ```java
-// ApiStatus enum 사용 (권장)
-throw new ApiException(HttpStatus.BAD_REQUEST, ApiStatus.NOT_FOUND);
+// 리액티브 체인 안
+.switchIfEmpty(Mono.error(new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
 
-// 커스텀 메시지
-throw new ApiException(HttpStatus.BAD_REQUEST, ApiStatus.CUSTOM_EXCEPTION, "상세 오류 메시지");
+// 응답 메시지를 바꿀 때
+throw new ApiException(ApiStatus.SYSTEM_CUSTOM_EXCEPTION, "상세 오류 메시지");
 
-// ApiStatus만 사용 (기본 HttpStatus.BAD_REQUEST)
-throw new ApiException(ApiStatus.NOT_FOUND);
+// 원인 예외를 남길 때
+throw new ApiException(ApiStatus.AUTH_UNAUTHORIZED, e);
 ```
 
 ## 상태 코드 (ApiStatus enum)
 
-### 비즈니스 에러 코드 (Custom Exception)
+응답의 `statusCode` 에는 enum 이름이 그대로 들어간다. 코드 하나는 항상 같은 HTTP 상태로 나간다.
 
-| 코드 | 이름 | 메시지 |
+| 코드 | HTTP | 메시지 |
 |------|------|--------|
-| 200 | OK | 성공 |
-| 800 | CUSTOM_EXCEPTION | 오류가 발생했습니다. 확인 후 다시 시도해주세요. |
-| 801 | INVALID_REQUEST | 유효하지 않은 요청입니다. |
-| 802 | FORBIDDEN_REQUEST | 허용되지 않은 요청입니다. |
-| 803 | DUPLICATED_REQUEST | 중복된 요청입니다. |
-| 804 | NOT_FOUND | 존재하지 않는 정보입니다. |
-| 805 | UNAUTHORIZED | 유효하지 않은 권한입니다. |
-| 806 | MEMBER_UPDATE_FAILED | 회원 정보 수정에 실패했습니다. |
-| 807 | MEMBER_DELETE_FAILED | 회원 정보 삭제에 실패했습니다. |
+| `OK` | 200 | 성공 |
+| `SYSTEM_CUSTOM_EXCEPTION` | 400 | 오류가 발생했습니다. 확인 후 다시 시도해주세요. |
+| `VALIDATION_INVALID_REQUEST` | 400 | 유효하지 않은 요청입니다. |
+| `PERMISSION_FORBIDDEN` | 403 | 허용되지 않은 요청입니다. |
+| `RESOURCE_DUPLICATED` | 409 | 중복된 요청입니다. |
+| `RESOURCE_NOT_FOUND` | 404 | 존재하지 않는 정보입니다. |
+| `SYSTEM_RATE_LIMIT_EXCEEDED` | 429 | 요청 횟수가 초과됐습니다. 잠시 후 다시 시도해주세요. |
+| `AUTH_UNAUTHORIZED` | 401 | 인증 정보가 유효하지 않습니다. 다시 로그인해주세요. |
+| `AUTH_LOGIN_FAILED` | 401 | 이메일 또는 비밀번호가 올바르지 않습니다. |
+| `MEMBER_EMAIL_DUPLICATED` | 409 | 이미 가입된 이메일입니다. |
+| `ARTICLE_NOT_FOUND` | 404 | 존재하지 않는 게시글입니다. |
+| `SYSTEM_INTERNAL_ERROR` | 500 | 내부 오류가 발생했습니다. |
+| `VALIDATION_METHOD_ARGUMENT_INVALID` | 400 | 파라미터가 유효하지 않습니다. |
+| `VALIDATION_PARAMETER_MISSING` | 400 | 필수 파라미터가 누락되었습니다. |
+| `VALIDATION_CONSTRAINT_VIOLATED` | 400 | 파라미터 유효성 검사에 실패했습니다. |
+| `VALIDATION_PARAMETER_TYPE_MISMATCH` | 400 | 파라미터 타입이 올바르지 않습니다. |
+| `VALIDATION_MESSAGE_NOT_READABLE` | 400 | 읽을 수 있는 요청 정보가 없습니다. |
+| `SYSTEM_NO_HANDLER_FOUND` | 404 | 요청한 URL을 찾을 수 없습니다. |
+| `SYSTEM_METHOD_NOT_SUPPORTED` | 405 | 지원하지 않는 메서드입니다. |
+| `SYSTEM_MEDIA_TYPE_NOT_SUPPORTED` | 415 | 지원되지 않는 미디어 타입입니다. |
+| `SYSTEM_REACTIVE_PIPELINE_ERROR` | 500 | 반응형 파이프라인 처리 중 오류가 발생했습니다. |
 
-### 시스템 에러 코드 (Exception Handler)
+## 새 에러 코드 추가 시
 
-| 코드 | 이름 | 메시지 |
-|------|------|--------|
-| 900 | INTERNAL_SERVER_ERROR | 내부 오류가 발생했습니다. |
-| 901 | METHOD_ARGUMENT_NOT_VALID | 파라미터가 유효하지 않습니다. |
-| 902 | MISSING_SERVLET_REQUEST_PARAMETER | 필수 파라미터가 누락되었습니다. |
-| 903 | CONSTRAINT_VIOLATION | 파라미터 유효성 검사에 실패했습니다. |
-| 904 | METHOD_ARGUMENT_TYPE_MISMATCH | 파라미터 타입이 올바르지 않습니다. |
-| 905 | NO_HANDLER_FOUND | 요청한 URL을 찾을 수 없습니다. |
-| 906 | HTTP_REQUEST_METHOD_NOT_SUPPORTED | 지원하지 않는 메서드입니다. |
-| 907 | HTTP_MEDIA_TYPE_NOT_SUPPORTED | 지원되지 않는 미디어 타입입니다. |
-| 908 | HTTP_MESSAGE_NOT_READABLE_EXCEPTION | 읽을 수 있는 요청 정보가 없습니다. |
-
-## 새 비즈니스 에러 코드 추가 시
-
-1. `ApiStatus.java` enum에 새 코드 추가 (8xx 범위)
-2. 필요시 `ExceptionAdvice.java`에 새 핸들러 추가
-
-## 처리되는 예외 목록
-
-`ExceptionAdvice`에서 처리하는 예외:
-
-| 예외 | HTTP 상태 | ApiStatus 코드 |
-|------|-----------|----------------|
-| `Exception` | 500 | 900 |
-| `ApiException` | 동적 (기본 400) | 동적 (ApiStatus에 따라) |
-| `MethodArgumentNotValidException` | 400 | 901 |
-| `MissingServletRequestParameterException` | 400 | 902 |
-| `ConstraintViolationException` | 400 | 903 |
-| `MethodArgumentTypeMismatchException` | 400 | 904 |
-| `NoHandlerFoundException` | 404 | 905 |
-| `HttpRequestMethodNotSupportedException` | 405 | 906 |
-| `HttpMediaTypeNotSupportedException` | 415 | 907 |
-| `HttpMessageNotReadableException` | 400 | 908 |
+1. `ApiStatus` enum 에 HTTP 상태와 함께 추가한다.
+2. 이름은 도메인 접두(`AUTH_`, `MEMBER_`, `ARTICLE_`) 또는 공통 접두(`VALIDATION_`, `PERMISSION_`, `RESOURCE_`, `SYSTEM_`)로 시작한다.
+3. 프레임워크 예외를 새로 매핑해야 하면 `GlobalErrorWebExceptionHandler` 에 처리 메서드를 추가한다.

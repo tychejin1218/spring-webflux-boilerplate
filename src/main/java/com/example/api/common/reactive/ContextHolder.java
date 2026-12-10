@@ -5,7 +5,6 @@ import com.example.api.common.exception.ApiException;
 import com.example.api.common.type.ApiStatus;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.http.HttpStatus;
 import reactor.core.publisher.Mono;
 import reactor.util.context.Context;
 
@@ -78,6 +77,6 @@ public final class ContextHolder {
   public static Mono<Long> requireUserId() {
     return getUserId()
         .switchIfEmpty(Mono.error(
-            new ApiException(HttpStatus.UNAUTHORIZED, ApiStatus.UNAUTHORIZED)));
+            new ApiException(ApiStatus.AUTH_UNAUTHORIZED)));
   }
 }

@@ -12,7 +12,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import javax.crypto.SecretKey;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
@@ -128,7 +127,7 @@ public class JwtProvider {
           .getPayload();
     } catch (JwtException | IllegalArgumentException e) {
       log.debug("JWT parse failed: {}", e.getMessage());
-      throw new ApiException(HttpStatus.UNAUTHORIZED, ApiStatus.UNAUTHORIZED, e);
+      throw new ApiException(ApiStatus.AUTH_UNAUTHORIZED, e);
     }
   }
 }

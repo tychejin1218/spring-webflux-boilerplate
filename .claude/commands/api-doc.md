@@ -66,7 +66,7 @@ public interface ArticleControllerDocs {
           schema = @Schema(implementation = ArticleDto.ArticleResponse.class),
           examples = @ExampleObject(value = """
               {
-                "statusCode": "200",
+                "statusCode": "OK",
                 "message": "성공",
                 "data": {"id": 1, "title": "안녕하세요"}
               }
@@ -90,7 +90,7 @@ public interface ArticleControllerDocs {
               schema = @Schema(implementation = ErrorResponse.class),
               examples = @ExampleObject(value = """
                   {
-                    "statusCode": "404",
+                    "statusCode": "RESOURCE_NOT_FOUND",
                     "message": "존재하지 않는 정보입니다.",
                     "method": "GET",
                     "path": "/articles/1",

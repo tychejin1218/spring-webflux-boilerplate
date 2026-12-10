@@ -60,14 +60,14 @@ class AuthServiceTest {
   }
 
   @Test
-  @DisplayName("signUp — 이메일 중복 시 DUPLICATED_REQUEST 예외")
-  void signUp_throws_when_email_duplicated() {
+  @DisplayName("register — 이메일 중복 시 MEMBER_EMAIL_DUPLICATED 예외")
+  void register_throws_when_email_duplicated() {
     when(memberRepository.existsActiveByEmail(EMAIL)).thenReturn(Mono.just(true));
 
-    StepVerifier.create(authService.signUp(buildSignUpRequest()))
+    StepVerifier.create(authService.register(buildRegisterRequest()))
         .expectErrorSatisfies(error -> {
           ApiException ex = (ApiException) error;
-          if (ex.getApiStatus() != ApiStatus.DUPLICATED_REQUEST) {
+          if (ex.getApiStatus() != ApiStatus.MEMBER_EMAIL_DUPLICATED) {
             throw new AssertionError("DUPLICATED_REQUEST 예상");
           }
         })
@@ -75,8 +75,8 @@ class AuthServiceTest {
   }
 
   @Test
-  @DisplayName("signUp — 신규 이메일이면 BCrypt 해시 + 토큰 발급")
-  void signUp_saves_with_hashed_password_and_issues_tokens() {
+  @DisplayName("register — 신규 이메일이면 BCrypt 해시 + 토큰 발급")
+  void register_saves_with_hashed_password_and_issues_tokens() {
     when(memberRepository.existsActiveByEmail(EMAIL)).thenReturn(Mono.just(false));
     when(passwordEncoder.encode(PASSWORD)).thenReturn(HASHED);
     when(memberRepository.save(any(Member.class)))
@@ -84,7 +84,7 @@ class AuthServiceTest {
     when(jwtProvider.issueAccessToken(any(), eq(EMAIL))).thenReturn("access");
     when(jwtProvider.issueRefreshToken(any())).thenReturn("refresh");
 
-    StepVerifier.create(authService.signUp(buildSignUpRequest()))
+    StepVerifier.create(authService.register(buildRegisterRequest()))
         .expectNextMatches(response ->
             "access".equals(response.getAccessToken())
                 && "refresh".equals(response.getRefreshToken())
@@ -93,14 +93,14 @@ class AuthServiceTest {
   }
 
   @Test
-  @DisplayName("signIn — 미존재 이메일은 UNAUTHORIZED")
-  void signIn_throws_when_email_not_found() {
+  @DisplayName("login — 미존재 이메일은 AUTH_LOGIN_FAILED")
+  void login_throws_when_email_not_found() {
     when(memberRepository.findActiveByEmail(EMAIL)).thenReturn(Mono.empty());
 
-    StepVerifier.create(authService.signIn(buildSignInRequest()))
+    StepVerifier.create(authService.login(buildLoginRequest()))
         .expectErrorSatisfies(error -> {
           ApiException ex = (ApiException) error;
-          if (ex.getApiStatus() != ApiStatus.UNAUTHORIZED) {
+          if (ex.getApiStatus() != ApiStatus.AUTH_LOGIN_FAILED) {
             throw new AssertionError("UNAUTHORIZED 예상");
           }
         })
@@ -108,36 +108,36 @@ class AuthServiceTest {
   }
 
   @Test
-  @DisplayName("signIn — 비밀번호 불일치는 UNAUTHORIZED")
-  void signIn_throws_when_password_mismatches() {
+  @DisplayName("login — 비밀번호 불일치는 AUTH_LOGIN_FAILED")
+  void login_throws_when_password_mismatches() {
     when(memberRepository.findActiveByEmail(EMAIL)).thenReturn(Mono.just(sampleMember()));
     when(passwordEncoder.matches(PASSWORD, HASHED)).thenReturn(false);
 
-    StepVerifier.create(authService.signIn(buildSignInRequest()))
+    StepVerifier.create(authService.login(buildLoginRequest()))
         .expectError(ApiException.class)
         .verify();
   }
 
   @Test
-  @DisplayName("signIn — 인증 성공 시 토큰을 발급한다")
-  void signIn_issues_tokens_on_success() {
+  @DisplayName("login — 인증 성공 시 토큰을 발급한다")
+  void login_issues_tokens_on_success() {
     when(memberRepository.findActiveByEmail(EMAIL)).thenReturn(Mono.just(persistedMember()));
     when(passwordEncoder.matches(PASSWORD, HASHED)).thenReturn(true);
     when(jwtProvider.issueAccessToken(MEMBER_ID, EMAIL)).thenReturn("access");
     when(jwtProvider.issueRefreshToken(MEMBER_ID)).thenReturn("refresh");
 
-    StepVerifier.create(authService.signIn(buildSignInRequest()))
+    StepVerifier.create(authService.login(buildLoginRequest()))
         .expectNextMatches(response -> "access".equals(response.getAccessToken()))
         .verifyComplete();
   }
 
-  private AuthDto.SignUpRequest buildSignUpRequest() {
-    return AuthDto.SignUpRequest.builder()
+  private AuthDto.RegisterRequest buildRegisterRequest() {
+    return AuthDto.RegisterRequest.builder()
         .email(EMAIL).password(PASSWORD).name(NAME).build();
   }
 
-  private AuthDto.SignInRequest buildSignInRequest() {
-    return AuthDto.SignInRequest.builder()
+  private AuthDto.LoginRequest buildLoginRequest() {
+    return AuthDto.LoginRequest.builder()
         .email(EMAIL).password(PASSWORD).build();
   }
 }

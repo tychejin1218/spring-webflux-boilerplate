@@ -9,6 +9,7 @@
 | 서비스·유틸 | Mockito + StepVerifier | Spring 컨텍스트 없음 → 가장 빠름 |
 | 컨트롤러 | `WebTestClient.bindToController` | Spring 컨텍스트 없음 → 빠름 |
 | Repository | `@DataR2dbcTest` + Testcontainers | R2DBC·Repository 만 로드, 실제 PostgreSQL 사용 |
+| 전체 흐름 | `@SpringBootTest` + `support/IntegrationTestSupport` 상속 | 전체 컨텍스트, Testcontainers PostgreSQL + Redis, Flyway 로 스키마 생성 |
 
 > Spring Boot 4 에서 슬라이스 테스트는 모듈별로 분리되었다. `@DataR2dbcTest` 는 `spring-boot-starter-data-r2dbc-test` 의존성이 필요하다.
 > 컨트롤러는 Spring 컨텍스트 없이 `WebTestClient.bindToController` 를 쓴다 (`@WebFluxTest` 는 사용하지 않음).
@@ -60,7 +61,7 @@ class ArticleServiceTest {
     StepVerifier.create(articleService.getArticle(1L))
         .expectErrorSatisfies(error -> {
           ApiException ex = (ApiException) error;
-          assertEquals(ApiStatus.NOT_FOUND, ex.getApiStatus());
+          assertEquals(ApiStatus.RESOURCE_NOT_FOUND, ex.getApiStatus());
         })
         .verify();
   }
@@ -113,7 +114,7 @@ class ArticleControllerTest {
         .exchange()
         .expectStatus().isOk()
         .expectBody()
-        .jsonPath("$.statusCode").isEqualTo("200")
+        .jsonPath("$.statusCode").isEqualTo("OK")
         .jsonPath("$.data.title").isEqualTo("제목");
   }
 
