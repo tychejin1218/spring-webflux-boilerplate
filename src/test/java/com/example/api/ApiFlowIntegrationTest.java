@@ -98,6 +98,49 @@ class ApiFlowIntegrationTest extends IntegrationTestSupport {
   }
 
   @Test
+  @DisplayName("남의 게시글은 수정·삭제할 수 없고(403), 작성자는 할 수 있다")
+  void updateAndDeleteArticle_onlyByAuthor() {
+    String authorEmail = "author-" + UUID.randomUUID() + "@example.com";
+    String otherEmail = "other-" + UUID.randomUUID() + "@example.com";
+    register(authorEmail);
+    register(otherEmail);
+    String authorToken = login(authorEmail);
+    String otherToken = login(otherEmail);
+
+    Map<?, ?> created = data(webTestClient.post().uri("/api/articles")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + authorToken)
+        .bodyValue(Map.of("title", "원래 제목", "content", "본문입니다."))
+        .exchange()
+        .expectStatus().isOk());
+    Long articleId = ((Number) created.get("id")).longValue();
+    Map<String, String> update = Map.of("title", "바뀐 제목", "content", "바뀐 본문입니다.");
+
+    webTestClient.put().uri("/api/articles/{id}", articleId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken)
+        .bodyValue(update)
+        .exchange()
+        .expectStatus().isForbidden()
+        .expectBody().jsonPath("$.statusCode").isEqualTo("PERMISSION_FORBIDDEN");
+    webTestClient.delete().uri("/api/articles/{id}", articleId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken)
+        .exchange()
+        .expectStatus().isForbidden();
+    assertThat(articleRepository.findActiveById(articleId).block().getTitle()).isEqualTo("원래 제목");
+
+    webTestClient.put().uri("/api/articles/{id}", articleId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + authorToken)
+        .bodyValue(update)
+        .exchange()
+        .expectStatus().isOk()
+        .expectBody().jsonPath("$.data.title").isEqualTo("바뀐 제목");
+    webTestClient.delete().uri("/api/articles/{id}", articleId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + authorToken)
+        .exchange()
+        .expectStatus().isOk();
+    assertThat(articleRepository.findActiveById(articleId).block()).isNull();
+  }
+
+  @Test
   @DisplayName("리프레시 토큰으로 재발급하면 이전 토큰은 못 쓰고, 로그아웃하면 새 토큰도 못 쓴다")
   void refresh_rotatesToken_and_logout_revokesIt() {
     String email = "refresh-" + UUID.randomUUID() + "@example.com";

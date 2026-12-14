@@ -68,7 +68,7 @@ public interface ArticleControllerDocs {
    * @param request 수정 요청
    * @return 수정된 게시글 응답
    */
-  @Operation(summary = "게시글 수정", description = "기존 게시글의 제목과 본문을 수정합니다.")
+  @Operation(summary = "게시글 수정", description = "기존 게시글의 제목과 본문을 수정합니다. 작성자만 수정할 수 있습니다.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "수정 성공"),
       @ApiResponse(responseCode = "404", description = "게시글 없음",
@@ -83,7 +83,7 @@ public interface ArticleControllerDocs {
    * @param id 게시글 ID
    * @return 완료 신호
    */
-  @Operation(summary = "게시글 삭제", description = "게시글을 논리적으로 삭제합니다.")
+  @Operation(summary = "게시글 삭제", description = "게시글을 논리적으로 삭제합니다. 작성자만 삭제할 수 있습니다.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "삭제 성공"),
       @ApiResponse(responseCode = "404", description = "게시글 없음",

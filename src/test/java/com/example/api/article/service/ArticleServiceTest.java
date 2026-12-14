@@ -2,6 +2,8 @@ package com.example.api.article.service;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.api.article.dto.ArticleDto;
@@ -34,8 +36,11 @@ class ArticleServiceTest {
   @InjectMocks
   private ArticleService articleService;
 
+  private static final Long AUTHOR_ID = 1L;
+  private static final Long OTHER_ID = 2L;
+
   private Article sampleArticle() {
-    return Article.of("제목", "본문", 1L);
+    return Article.of("제목", "본문", AUTHOR_ID);
   }
 
   @Test
@@ -124,28 +129,82 @@ class ArticleServiceTest {
   }
 
   @Test
-  @DisplayName("updateArticle — 미존재 ID는 NOT_FOUND")
-  void updateArticle_throws_when_not_found() {
-    when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.empty());
-
-    ArticleDto.UpdateArticleRequest request = ArticleDto.UpdateArticleRequest.builder()
-        .title("수정")
-        .content("수정본문")
-        .build();
-
-    StepVerifier.create(articleService.updateArticle(1L, request))
-        .expectError(ApiException.class)
-        .verify();
-  }
-
-  @Test
-  @DisplayName("deleteArticle — 정상 흐름은 빈 Mono로 완료")
-  void deleteArticle_completes_normally() {
+  @DisplayName("updateArticle — 작성자는 수정할 수 있다")
+  void updateArticle_updates_when_owner() {
     when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.just(sampleArticle()));
     when(articleRepository.save(any(Article.class)))
         .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-    StepVerifier.create(articleService.deleteArticle(1L))
+    StepVerifier.create(articleService.updateArticle(1L, updateRequest())
+            .contextWrite(ContextHolder.withUserId(AUTHOR_ID)))
+        .expectNextMatches(response -> "수정".equals(response.getTitle()))
         .verifyComplete();
+  }
+
+  @Test
+  @DisplayName("updateArticle — 작성자가 아니면 PERMISSION_FORBIDDEN, 저장하지 않는다")
+  void updateArticle_throws_when_not_owner() {
+    when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.just(sampleArticle()));
+
+    StepVerifier.create(articleService.updateArticle(1L, updateRequest())
+            .contextWrite(ContextHolder.withUserId(OTHER_ID)))
+        .expectErrorSatisfies(error -> assertStatus(error, ApiStatus.PERMISSION_FORBIDDEN))
+        .verify();
+
+    verify(articleRepository, never()).save(any(Article.class));
+  }
+
+  @Test
+  @DisplayName("updateArticle — 미존재 ID는 ARTICLE_NOT_FOUND")
+  void updateArticle_throws_when_not_found() {
+    when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.empty());
+
+    StepVerifier.create(articleService.updateArticle(1L, updateRequest())
+            .contextWrite(ContextHolder.withUserId(AUTHOR_ID)))
+        .expectErrorSatisfies(error -> assertStatus(error, ApiStatus.ARTICLE_NOT_FOUND))
+        .verify();
+  }
+
+  @Test
+  @DisplayName("deleteArticle — 작성자는 삭제할 수 있다")
+  void deleteArticle_completes_when_owner() {
+    when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.just(sampleArticle()));
+    when(articleRepository.save(any(Article.class)))
+        .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+    StepVerifier.create(articleService.deleteArticle(1L)
+            .contextWrite(ContextHolder.withUserId(AUTHOR_ID)))
+        .verifyComplete();
+  }
+
+  @Test
+  @DisplayName("deleteArticle — 작성자가 아니면 PERMISSION_FORBIDDEN, 저장하지 않는다")
+  void deleteArticle_throws_when_not_owner() {
+    when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.just(sampleArticle()));
+
+    StepVerifier.create(articleService.deleteArticle(1L)
+            .contextWrite(ContextHolder.withUserId(OTHER_ID)))
+        .expectErrorSatisfies(error -> assertStatus(error, ApiStatus.PERMISSION_FORBIDDEN))
+        .verify();
+
+    verify(articleRepository, never()).save(any(Article.class));
+  }
+
+  @Test
+  @DisplayName("deleteArticle — Context에 userId 없으면 AUTH_UNAUTHORIZED")
+  void deleteArticle_throws_when_no_userId_in_context() {
+    StepVerifier.create(articleService.deleteArticle(1L))
+        .expectErrorSatisfies(error -> assertStatus(error, ApiStatus.AUTH_UNAUTHORIZED))
+        .verify();
+  }
+
+  private ArticleDto.UpdateArticleRequest updateRequest() {
+    return ArticleDto.UpdateArticleRequest.builder().title("수정").content("수정본문").build();
+  }
+
+  private void assertStatus(Throwable error, ApiStatus expected) {
+    if (((ApiException) error).getApiStatus() != expected) {
+      throw new AssertionError(expected + " 예상, 실제 " + ((ApiException) error).getApiStatus());
+    }
   }
 }

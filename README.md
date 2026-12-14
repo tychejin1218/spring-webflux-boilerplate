@@ -180,8 +180,8 @@ src/main/resources/
 | GET | `/api/articles` | 게시글 목록 조회 | X |
 | GET | `/api/articles/{id}` | 게시글 단건 조회 (조회수 1 증가) | X |
 | POST | `/api/articles` | 게시글 작성 | O |
-| PUT | `/api/articles/{id}` | 게시글 수정 | O |
-| DELETE | `/api/articles/{id}` | 게시글 삭제 (논리 삭제) | O |
+| PUT | `/api/articles/{id}` | 게시글 수정 (작성자만, 아니면 403) | O |
+| DELETE | `/api/articles/{id}` | 게시글 삭제 (논리 삭제, 작성자만) | O |
 
 ### 외부 API 호출 (`/api/external`)
 

@@ -76,7 +76,7 @@ public class ArticleService {
   }
 
   /**
-   * 게시글 수정
+   * 게시글 수정 (작성자만 가능)
    *
    * @param id      게시글 ID
    * @param request 수정 요청
@@ -85,27 +85,41 @@ public class ArticleService {
   @Transactional
   public Mono<ArticleDto.ArticleResponse> updateArticle(
       Long id, ArticleDto.UpdateArticleRequest request) {
-    return articleRepository.findActiveById(id)
-        .switchIfEmpty(Mono.error(
-            new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
+    return findOwnedArticle(id)
         .map(article -> article.update(request.getTitle(), request.getContent()))
         .flatMap(articleRepository::save)
         .map(ArticleDto.ArticleResponse::from);
   }
 
   /**
-   * 게시글 논리 삭제
+   * 게시글 논리 삭제 (작성자만 가능)
    *
    * @param id 게시글 ID
    * @return 완료 신호
    */
   @Transactional
   public Mono<Void> deleteArticle(Long id) {
-    return articleRepository.findActiveById(id)
-        .switchIfEmpty(Mono.error(
-            new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
+    return findOwnedArticle(id)
         .map(Article::softDelete)
         .flatMap(articleRepository::save)
         .then();
+  }
+
+  /**
+   * 로그인 사용자가 작성한 게시글 조회
+   *
+   * <p>게시글이 없으면 ARTICLE_NOT_FOUND, 작성자가 아니면 PERMISSION_FORBIDDEN
+   *
+   * @param id 게시글 ID
+   * @return 본인이 작성한 게시글
+   */
+  private Mono<Article> findOwnedArticle(Long id) {
+    return ContextHolder.requireUserId()
+        .flatMap(userId -> articleRepository.findActiveById(id)
+            .switchIfEmpty(Mono.error(
+                new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
+            .filter(article -> userId.equals(article.getAuthorId()))
+            .switchIfEmpty(Mono.error(
+                new ApiException(ApiStatus.PERMISSION_FORBIDDEN))));
   }
 }
