@@ -51,7 +51,6 @@ outer class 내 **static inner class**로 정의:
 
 ```java
 public class ArticleDto {
-    public static class ArticleRequest { ... }        // 단건 조회 요청 (id 필드만)
     public static class ArticleListRequest { ... }    // 목록 조회 요청 (검색/필터 조건)
     public static class ArticleResponse { ... }       // 조회 응답
     public static class InsertArticleRequest { ... }  // 생성 요청

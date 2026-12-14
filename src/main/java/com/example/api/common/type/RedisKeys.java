@@ -15,7 +15,9 @@ public enum RedisKeys {
 
   ARTICLE_DETAIL("article:detail:%d", Duration.ofMinutes(10)),
   ARTICLE_VIEW_COUNT("article:view:%d", Duration.ofHours(1)),
-  MEMBER_PROFILE("member:profile:%d", Duration.ofMinutes(30));
+  MEMBER_PROFILE("member:profile:%d", Duration.ofMinutes(30)),
+  // 회원별 리프레시 토큰. 실제 TTL 은 jwt.refresh-token-validity-ms 를 따른다
+  REFRESH_TOKEN("auth:refresh:%d", Duration.ofDays(14));
 
   private final String pattern;
   private final Duration ttl;

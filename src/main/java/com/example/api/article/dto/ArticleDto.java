@@ -3,7 +3,6 @@ package com.example.api.article.dto;
 import com.example.api.domain.entity.Article;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -19,26 +18,6 @@ import lombok.Setter;
  * Request DTO는 Jackson 역직렬화를 위해 {@code @Setter} 사용
  */
 public class ArticleDto {
-
-  /**
-   * 게시글 단건 조회 요청
-   */
-  @Getter
-  @Setter
-  @Builder
-  @NoArgsConstructor
-  @AllArgsConstructor
-  @Schema(description = "게시글 단건 조회 요청")
-  public static class ArticleRequest {
-
-    @Schema(description = "게시글 ID", example = "1")
-    @NotNull
-    private Long id;
-
-    public static ArticleRequest of(Long id) {
-      return ArticleRequest.builder().id(id).build();
-    }
-  }
 
   /**
    * 게시글 목록 조회 요청

@@ -1,6 +1,6 @@
 package com.example.api.auth.jwt;
 
-import com.example.api.common.constants.Constants;
+import com.example.api.common.reactive.ContextHolder;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -55,9 +55,7 @@ public class JwtAuthenticationWebFilter implements WebFilter {
     SecurityContextImpl securityContext = new SecurityContextImpl(authentication);
 
     return chain.filter(exchange)
-        .contextWrite(ctx -> ctx
-            .put(Constants.CTX_KEY_USER_ID, userId)
-            .put(Constants.CTX_KEY_TRACE_ID, exchange.getRequest().getId()))
+        .contextWrite(ContextHolder.withUserId(userId))
         .contextWrite(ReactiveSecurityContextHolder.withSecurityContext(
             Mono.just(securityContext)));
   }

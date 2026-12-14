@@ -7,8 +7,10 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
@@ -39,6 +41,7 @@ public class Member {
   @Column("is_deleted")
   private Boolean isDeleted;
 
+  @CreatedBy
   @Column("created_by")
   private String createdBy;
 
@@ -46,6 +49,7 @@ public class Member {
   @Column("created_ts")
   private LocalDateTime createdTs;
 
+  @LastModifiedBy
   @Column("modified_by")
   private String modifiedBy;
 

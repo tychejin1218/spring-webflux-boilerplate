@@ -120,6 +120,7 @@ spring:
 ```java
 public enum RedisKeys {
   ARTICLE_DETAIL("article:detail:%d", Duration.ofMinutes(10)),
+  REFRESH_TOKEN("auth:refresh:%d", Duration.ofDays(14)),
   ;
 }
 

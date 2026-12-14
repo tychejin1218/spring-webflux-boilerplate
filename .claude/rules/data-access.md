@@ -75,7 +75,8 @@ public class Article {
 - `@Table("snake_case")` 테이블 매핑
 - `@Column("snake_case")` 컬럼 매핑
 - PK: `@Id` (auto-increment는 DB 시퀀스 사용 — Spring Data R2DBC가 isNew 판단)
-- 감사 컬럼: `@CreatedDate`, `@LastModifiedDate` ← `R2dbcConfig`에서 `@EnableR2dbcAuditing` 활성화 필수
+- 감사 컬럼: `@CreatedDate`, `@LastModifiedDate`, `@CreatedBy`, `@LastModifiedBy` ← `R2dbcConfig`에서 `@EnableR2dbcAuditing` 활성화 필수
+- 생성자·수정자는 `R2dbcConfig.auditorAware()` 가 Reactor Context 의 사용자 ID 로 채운다 (인증 전 요청은 NULL)
 - 신규 생성: `Article.of(...)` 정적 팩토리
 - 상태 변경: 도메인 메서드(`update`, `softDelete`) — `this` 반환으로 체이닝
 

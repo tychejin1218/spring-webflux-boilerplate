@@ -1,8 +1,10 @@
 package com.example.api.config;
 
+import com.example.api.common.reactive.ContextHolder;
 import io.r2dbc.spi.ConnectionFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.ReactiveAuditorAware;
 import org.springframework.data.r2dbc.config.EnableR2dbcAuditing;
 import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories;
 import org.springframework.r2dbc.connection.R2dbcTransactionManager;
@@ -15,7 +17,7 @@ import org.springframework.transaction.ReactiveTransactionManager;
  * 자동 등록하지만, ReactiveTransactionManager는 명시적으로 등록해야
  * {@code @Transactional}이 정상 동작한다
  *
- * <p>{@code @EnableR2dbcAuditing}으로 Entity의 생성/수정 일시 자동 기록 활성화
+ * <p>{@code @EnableR2dbcAuditing}으로 Entity의 생성/수정 일시와 생성자/수정자 자동 기록 활성화
  */
 @Configuration
 @EnableR2dbcAuditing
@@ -35,5 +37,18 @@ public class R2dbcConfig {
   @Bean
   public ReactiveTransactionManager transactionManager(ConnectionFactory connectionFactory) {
     return new R2dbcTransactionManager(connectionFactory);
+  }
+
+  /**
+   * 생성자/수정자({@code @CreatedBy}, {@code @LastModifiedBy}) 공급자
+   *
+   * <p>Reactor Context 의 인증 사용자 ID 를 문자열로 돌려준다
+   * 회원가입처럼 인증 전 요청은 값이 없어 컬럼이 NULL 로 남는다
+   *
+   * @return 현재 사용자 ID 공급자
+   */
+  @Bean
+  public ReactiveAuditorAware<String> auditorAware() {
+    return () -> ContextHolder.getUserId().map(String::valueOf);
   }
 }

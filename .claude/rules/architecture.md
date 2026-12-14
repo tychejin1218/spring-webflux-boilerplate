@@ -23,9 +23,10 @@ com.example.api/
 │   ├── advice/
 │   │   └── GlobalErrorWebExceptionHandler.java   # AbstractErrorWebExceptionHandler 기반 반응형 전역 예외 처리
 │   ├── component/
-│   │   └── ReactiveRedisComponent.java           # Reactive Redis 캐시 (Cache-Aside + 장애 격리)
-│   ├── constants/Constants.java                  # BASE_PACKAGE, CTX_KEY_TRACE_ID, CTX_KEY_USER_ID
+│   │   └── ReactiveRedisComponent.java           # Reactive Redis 조회·저장·삭제 (Cache-Aside + 장애 격리)
+│   ├── constants/Constants.java                  # CTX_KEY_TRACE_ID, CTX_KEY_USER_ID
 │   ├── exception/ApiException.java               # HttpStatus + ApiStatus 보유
+│   ├── filter/TraceIdWebFilter.java              # 모든 요청의 Reactor Context 에 traceId 주입
 │   ├── reactive/
 │   │   ├── ContextHolder.java                    # Reactor Context 유틸 (traceId/userId 주입·조회)
 │   │   └── SchedulerProvider.java                # boundedElastic/parallel 스케줄러 가이드
@@ -37,7 +38,7 @@ com.example.api/
 │       └── RedisKeys.java                        # Redis 키 패턴 + TTL
 │
 ├── config/                          # 설정 (config 파일은 환경 종속, 코드는 가능한 한 환경 독립)
-│   ├── R2dbcConfig.java                          # ReactiveTransactionManager + R2dbcAuditing
+│   ├── R2dbcConfig.java                          # ReactiveTransactionManager + R2dbcAuditing + ReactiveAuditorAware
 │   ├── ReactiveSecurityConfig.java               # SecurityWebFilterChain + JWT 필터 주입 + BCryptPasswordEncoder
 │   ├── OpenApiConfig.java                        # GroupedOpenApi 빈 등록
 │   ├── WebClientConfig.java                      # 외부 API용 WebClient (커넥션 풀 + 타임아웃)
@@ -123,7 +124,7 @@ Entity와 Repository는 도메인 공통이므로 위치가 다르다:
 | 예외 처리 | `@RestControllerAdvice` | `AbstractErrorWebExceptionHandler` |
 | 트랜잭션 | `JpaTransactionManager` | `R2dbcTransactionManager` |
 | 인증 컨텍스트 | `SecurityContextHolder` (ThreadLocal) | `ReactiveSecurityContextHolder` (Reactor Context) |
-| 컨텍스트 전파 | MDC (ThreadLocal) | `Reactor Context` + `ContextHolder` |
+| 컨텍스트 전파 | MDC (ThreadLocal) | `Reactor Context` + `ContextHolder` (로그의 traceId 만 MDC 로 자동 전파) |
 | Redis | `RedisTemplate` | `ReactiveRedisTemplate` |
 | 외부 API | `RestTemplate` | `WebClient` + `Resilience4j` Reactor 데코레이터 |
 | 테스트 | `@WebMvcTest` + `MockMvc` | `WebTestClient.bindToController` + `StepVerifier` |

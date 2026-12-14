@@ -59,13 +59,13 @@ Flux.range(1, 5)
 
 WebFlux는 스레드를 자유롭게 전환하므로 **ThreadLocal·MDC는 신뢰 불가**. 모든 요청 단위 정보는 Reactor Context로 전파한다.
 
+traceId 는 `TraceIdWebFilter` 가 모든 요청에 넣는다. 로그의 `%X{traceId}` 는 `spring.reactor.context-propagation=auto` 와 `ContextPropagationConfig` 가 Reactor Context 값을 MDC 로 옮겨 채우므로, 코드에서 MDC 를 직접 쓰지 않는다.
+
 ### 주입 (보통 WebFilter에서)
 
 ```java
 return chain.filter(exchange)
-    .contextWrite(ctx -> ctx
-        .put(Constants.CTX_KEY_USER_ID, userId)
-        .put(Constants.CTX_KEY_TRACE_ID, traceId));
+    .contextWrite(ContextHolder.withUserId(userId));
 ```
 
 ### 조회 (Service에서)

@@ -53,6 +53,22 @@ public class ReactiveRedisComponent {
   }
 
   /**
+   * 값 조회
+   *
+   * <p>Redis 장애나 역직렬화 실패 시에는 빈 Mono 를 돌려준다
+   *
+   * @param key           Redis 키
+   * @param typeReference 반환 타입 정보
+   * @param <T>           데이터 타입
+   * @return 저장된 값 (없으면 빈 Mono)
+   */
+  public <T> Mono<T> get(String key, TypeReference<T> typeReference) {
+    return redisTemplate.opsForValue().get(key)
+        .flatMap(cached -> deserialize(cached, typeReference))
+        .onErrorResume(this::recoverFromRedisError);
+  }
+
+  /**
    * 캐시 저장
    *
    * @param key   Redis 키

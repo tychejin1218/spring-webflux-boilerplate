@@ -34,10 +34,11 @@ src/main/java/com/example/api/
 │   ├── component/           # ReactiveRedisComponent
 │   ├── constants/           # Constants
 │   ├── exception/           # ApiException
+│   ├── filter/              # TraceIdWebFilter (요청 추적 ID)
 │   ├── reactive/            # ContextHolder, SchedulerProvider
 │   ├── response/            # BaseResponse<T>, ErrorResponse
 │   └── type/                # ApiStatus enum, RedisKeys enum
-├── config/                  # R2dbcConfig, ReactiveSecurityConfig, WebClientConfig, WebSocketConfig, OpenApiConfig
+├── config/                  # R2dbcConfig, ReactiveSecurityConfig, ContextPropagationConfig, WebClientConfig, WebSocketConfig, OpenApiConfig
 ├── domain/                  # 도메인 공통
 │   ├── entity/              # Article, Member (@Table, Spring Data R2DBC)
 │   └── repository/          # ArticleRepository, MemberRepository (ReactiveCrudRepository)
@@ -68,10 +69,12 @@ Controller / RouterFunction → Service → Repository (R2DBC) → Database
 | 반응형 전역 예외 처리 | `common/advice/GlobalErrorWebExceptionHandler.java` |
 | R2DBC 반응형 트랜잭션 | `config/R2dbcConfig.java` + `@Transactional` |
 | Reactor Context 전파 | `common/reactive/ContextHolder.java` |
+| 로그 traceId (Reactor Context → MDC 자동 전파) | `common/filter/TraceIdWebFilter.java` + `config/ContextPropagationConfig.java` |
+| 생성자·수정자 자동 기록 (ReactiveAuditorAware) | `config/R2dbcConfig.java` |
 | 블로킹 호출 격리 가이드 | `common/reactive/SchedulerProvider.java` |
 | JWT WebFilter + ReactiveSecurityContext | `auth/jwt/JwtAuthenticationWebFilter.java` |
 | WebClient + Resilience4j 합성 | `external/client/ExternalApiClient.java` |
-| Reactive Redis Cache-Aside | `common/component/ReactiveRedisComponent.java` |
+| Reactive Redis (리프레시 토큰 저장, Cache-Aside 도우미) | `common/component/ReactiveRedisComponent.java` |
 | Sinks.Many + Redis Pub/Sub 브로드캐스트 | `notification/service/NotificationService.java` |
 | 함수형 라우팅 (RouterFunction) | `notification/router/NotificationRouter.java` |
 | SSE (Flux<ServerSentEvent>) | `notification/handler/NotificationHandler.java` |
@@ -166,13 +169,15 @@ src/main/resources/
 |-------|------|------|---------|
 | POST | `/api/auth/register` | 회원가입 (토큰 발급) | X |
 | POST | `/api/auth/login` | 로그인 (토큰 발급) | X |
+| POST | `/api/auth/token/refresh` | 토큰 재발급 (리프레시 토큰 교체) | X |
+| POST | `/api/auth/logout` | 로그아웃 (리프레시 토큰 삭제) | O |
 
 ### 게시글 API (`/api/articles`)
 
 | 메서드 | 경로 | 설명 | 인증 필요 |
 |-------|------|------|---------|
 | GET | `/api/articles` | 게시글 목록 조회 | X |
-| GET | `/api/articles/{id}` | 게시글 단건 조회 | X |
+| GET | `/api/articles/{id}` | 게시글 단건 조회 (조회수 1 증가) | X |
 | POST | `/api/articles` | 게시글 작성 | O |
 | PUT | `/api/articles/{id}` | 게시글 수정 | O |
 | DELETE | `/api/articles/{id}` | 게시글 삭제 (논리 삭제) | O |
@@ -194,6 +199,8 @@ src/main/resources/
 | GET | `/api/demo/backpressure?strategy=buffer\|drop\|latest&count=50` | 백프레셔 전략 비교 (SSE) | X |
 
 **인증 방식**: JWT Bearer Token (`Authorization: Bearer {accessToken}`)
+
+리프레시 토큰은 회원별로 Redis 에 하나만 저장합니다. 재발급하면 이전 리프레시 토큰은 쓸 수 없고, 리프레시 토큰으로는 API 를 호출할 수 없습니다.
 
 **호출 예시**
 

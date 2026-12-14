@@ -51,6 +51,8 @@ dependencies {
     // Spring Boot — WebFlux (Reactive)
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // Reactor Context 값을 MDC 로 전파 (로그의 traceId)
+    implementation 'io.micrometer:context-propagation'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'

@@ -9,6 +9,9 @@ spring:
     name: spring-webflux-boilerplate
   webflux:
     base-path: /api
+  reactor:
+    # Reactor Context 값을 스레드 로컬(MDC)로 자동 전파
+    context-propagation: auto
   jackson:
     time-zone: UTC
   profiles:

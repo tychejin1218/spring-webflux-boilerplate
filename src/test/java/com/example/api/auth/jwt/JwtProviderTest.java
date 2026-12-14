@@ -1,6 +1,7 @@
 package com.example.api.auth.jwt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.type.ApiStatus;
@@ -32,23 +33,40 @@ class JwtProviderTest {
   }
 
   @Test
-  @DisplayName("액세스 토큰을 발급하고 사용자 ID와 이메일을 파싱할 수 있다")
+  @DisplayName("액세스 토큰을 발급하고 사용자 ID를 파싱할 수 있다")
   void issueAccessToken_and_parse() {
     String token = jwtProvider.issueAccessToken(TEST_USER_ID, TEST_EMAIL);
 
     assertThat(token).isNotBlank();
     assertThat(jwtProvider.parseUserId(token)).isEqualTo(TEST_USER_ID);
-    assertThat(jwtProvider.parseEmail(token)).isEqualTo(TEST_EMAIL);
     assertThat(jwtProvider.isValid(token)).isTrue();
   }
 
   @Test
-  @DisplayName("리프레시 토큰은 이메일 클레임이 없다")
-  void issueRefreshToken_has_no_email() {
+  @DisplayName("리프레시 토큰은 사용자 ID 를 파싱할 수 있지만 액세스 토큰으로는 유효하지 않다")
+  void issueRefreshToken_is_not_valid_as_access_token() {
     String token = jwtProvider.issueRefreshToken(TEST_USER_ID);
 
-    assertThat(jwtProvider.parseUserId(token)).isEqualTo(TEST_USER_ID);
-    assertThat(jwtProvider.parseEmail(token)).isNull();
+    assertThat(jwtProvider.parseRefreshTokenUserId(token)).isEqualTo(TEST_USER_ID);
+    assertThat(jwtProvider.isValid(token)).isFalse();
+  }
+
+  @Test
+  @DisplayName("액세스 토큰을 리프레시 토큰으로 쓰면 UNAUTHORIZED 예외를 던진다")
+  void parseRefreshTokenUserId_throws_for_access_token() {
+    String token = jwtProvider.issueAccessToken(TEST_USER_ID, TEST_EMAIL);
+
+    assertThatThrownBy(() -> jwtProvider.parseRefreshTokenUserId(token))
+        .isInstanceOf(ApiException.class)
+        .extracting(e -> ((ApiException) e).getApiStatus())
+        .isEqualTo(ApiStatus.AUTH_UNAUTHORIZED);
+  }
+
+  @Test
+  @DisplayName("같은 사용자에게 연달아 발급한 리프레시 토큰은 서로 다르다")
+  void issueRefreshToken_is_unique() {
+    assertThat(jwtProvider.issueRefreshToken(TEST_USER_ID))
+        .isNotEqualTo(jwtProvider.issueRefreshToken(TEST_USER_ID));
   }
 
   @Test

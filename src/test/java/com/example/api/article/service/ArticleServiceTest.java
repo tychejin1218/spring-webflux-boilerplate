@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 
 import com.example.api.article.dto.ArticleDto;
-import com.example.api.common.constants.Constants;
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.reactive.ContextHolder;
 import com.example.api.common.type.ApiStatus;
@@ -42,6 +41,7 @@ class ArticleServiceTest {
   @Test
   @DisplayName("getArticle — 존재하는 ID는 ArticleResponse를 반환한다")
   void getArticle_returns_response_when_found() {
+    when(articleRepository.increaseViewCount(anyLong())).thenReturn(Mono.just(1));
     when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.just(sampleArticle()));
 
     StepVerifier.create(articleService.getArticle(1L))
@@ -52,7 +52,7 @@ class ArticleServiceTest {
   @Test
   @DisplayName("getArticle — 미존재 ID는 NOT_FOUND 예외를 던진다")
   void getArticle_throws_not_found() {
-    when(articleRepository.findActiveById(anyLong())).thenReturn(Mono.empty());
+    when(articleRepository.increaseViewCount(anyLong())).thenReturn(Mono.just(0));
 
     StepVerifier.create(articleService.getArticle(1L))
         .expectErrorSatisfies(error -> {
@@ -147,14 +147,5 @@ class ArticleServiceTest {
 
     StepVerifier.create(articleService.deleteArticle(1L))
         .verifyComplete();
-  }
-
-  @Test
-  @DisplayName("TEMP_USER_ID 상수는 더 이상 직접 사용되지 않는다 (sanity check)")
-  void temp_user_id_no_longer_used_directly() {
-    // 회귀 방지 — TEMP_USER_ID는 인증 미도입 단계 잔재로만 남아있어야 한다
-    if (Constants.TEMP_USER_ID == null) {
-      throw new AssertionError("Constants.TEMP_USER_ID 존재 자체는 유지");
-    }
   }
 }

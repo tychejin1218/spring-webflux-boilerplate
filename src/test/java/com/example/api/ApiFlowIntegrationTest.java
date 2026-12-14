@@ -1,11 +1,16 @@
 package com.example.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.api.domain.entity.Article;
+import com.example.api.domain.repository.ArticleRepository;
 import com.example.api.support.IntegrationTestSupport;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -26,6 +31,9 @@ class ApiFlowIntegrationTest extends IntegrationTestSupport {
 
   @Value("${local.server.port}")
   private int port;
+
+  @Autowired
+  private ArticleRepository articleRepository;
 
   private WebTestClient webTestClient;
 
@@ -61,6 +69,69 @@ class ApiFlowIntegrationTest extends IntegrationTestSupport {
             .expectStatus().isOk()
             .expectBody()
             .jsonPath("$.data.content").isEqualTo("본문입니다."));
+  }
+
+  @Test
+  @DisplayName("게시글을 조회할 때마다 조회수가 오르고, 작성자 ID 가 생성자·수정자로 기록된다")
+  void getArticle_increasesViewCount_and_auditorIsRecorded() {
+    String email = "audit-" + UUID.randomUUID() + "@example.com";
+    register(email);
+    Map<?, ?> tokens = loginTokens(email);
+
+    Map<?, ?> created = data(webTestClient.post().uri("/api/articles")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.get("accessToken"))
+        .bodyValue(Map.of("title", "조회수", "content", "본문입니다."))
+        .exchange()
+        .expectStatus().isOk());
+    Long articleId = ((Number) created.get("id")).longValue();
+
+    webTestClient.get().uri("/api/articles/{id}", articleId).exchange()
+        .expectStatus().isOk()
+        .expectBody().jsonPath("$.data.viewCount").isEqualTo(1);
+    webTestClient.get().uri("/api/articles/{id}", articleId).exchange()
+        .expectStatus().isOk()
+        .expectBody().jsonPath("$.data.viewCount").isEqualTo(2);
+
+    Article saved = articleRepository.findById(articleId).block();
+    assertThat(saved.getCreatedBy()).isEqualTo(String.valueOf(saved.getAuthorId()));
+    assertThat(saved.getModifiedBy()).isEqualTo(String.valueOf(saved.getAuthorId()));
+  }
+
+  @Test
+  @DisplayName("리프레시 토큰으로 재발급하면 이전 토큰은 못 쓰고, 로그아웃하면 새 토큰도 못 쓴다")
+  void refresh_rotatesToken_and_logout_revokesIt() {
+    String email = "refresh-" + UUID.randomUUID() + "@example.com";
+    register(email);
+    String firstRefresh = (String) loginTokens(email).get("refreshToken");
+
+    Map<?, ?> rotated = data(refresh(firstRefresh).expectStatus().isOk());
+    String secondRefresh = (String) rotated.get("refreshToken");
+    assertThat(secondRefresh).isNotEqualTo(firstRefresh);
+
+    refresh(firstRefresh).expectStatus().isUnauthorized();
+
+    webTestClient.post().uri("/api/auth/logout")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + rotated.get("accessToken"))
+        .exchange()
+        .expectStatus().isOk();
+
+    refresh(secondRefresh).expectStatus().isUnauthorized();
+  }
+
+  @Test
+  @DisplayName("리프레시 토큰은 액세스 토큰으로 쓸 수 없고, 토큰 없이 로그아웃하면 401")
+  void refreshToken_isNotAccepted_asAccessToken() {
+    String email = "type-" + UUID.randomUUID() + "@example.com";
+    register(email);
+    String refreshToken = (String) loginTokens(email).get("refreshToken");
+
+    webTestClient.post().uri("/api/articles")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + refreshToken)
+        .bodyValue(Map.of("title", "제목", "content", "본문입니다."))
+        .exchange()
+        .expectStatus().isUnauthorized();
+
+    webTestClient.post().uri("/api/auth/logout").exchange().expectStatus().isUnauthorized();
   }
 
   @Test
@@ -125,14 +196,31 @@ class ApiFlowIntegrationTest extends IntegrationTestSupport {
         .jsonPath("$.statusCode").isEqualTo("SYSTEM_NO_HANDLER_FOUND");
   }
 
+  private void register(String email) {
+    webTestClient.post().uri("/api/auth/register")
+        .bodyValue(Map.of("email", email, "password", PASSWORD, "name", "flow"))
+        .exchange().expectStatus().isOk();
+  }
+
   private String login(String email) {
-    return (String) ((Map<?, ?>) webTestClient.post().uri("/api/auth/login")
+    return (String) loginTokens(email).get("accessToken");
+  }
+
+  private Map<?, ?> loginTokens(String email) {
+    return data(webTestClient.post().uri("/api/auth/login")
         .bodyValue(Map.of("email", email, "password", PASSWORD))
         .exchange()
-        .expectStatus().isOk()
-        .expectBody(Map.class)
-        .returnResult()
-        .getResponseBody()
-        .get("data")).get("accessToken");
+        .expectStatus().isOk());
+  }
+
+  private WebTestClient.ResponseSpec refresh(String refreshToken) {
+    return webTestClient.post().uri("/api/auth/token/refresh")
+        .bodyValue(Map.of("refreshToken", refreshToken))
+        .exchange();
+  }
+
+  /** 응답 본문의 data 객체 */
+  private Map<?, ?> data(WebTestClient.ResponseSpec response) {
+    return (Map<?, ?>) response.expectBody(Map.class).returnResult().getResponseBody().get("data");
   }
 }

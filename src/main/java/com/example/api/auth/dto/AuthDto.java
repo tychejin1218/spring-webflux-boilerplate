@@ -60,6 +60,20 @@ public class AuthDto {
     private String password;
   }
 
+  /** 토큰 재발급 요청 */
+  @Getter
+  @Setter
+  @Builder
+  @NoArgsConstructor
+  @AllArgsConstructor
+  @Schema(description = "토큰 재발급 요청")
+  public static class RefreshRequest {
+
+    @Schema(description = "리프레시 토큰")
+    @NotBlank
+    private String refreshToken;
+  }
+
   /** 인증 토큰 응답 */
   @Getter
   @Builder

@@ -45,7 +45,7 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 | 예외 처리 | `@RestControllerAdvice` | `AbstractErrorWebExceptionHandler` |
 | 트랜잭션 | `JpaTransactionManager` | `R2dbcTransactionManager` |
 | 인증 컨텍스트 | `SecurityContextHolder` (ThreadLocal) | `ReactiveSecurityContextHolder` (Reactor Context) |
-| 컨텍스트 전파 | MDC (ThreadLocal) | `Reactor Context` + `ContextHolder` |
+| 컨텍스트 전파 | MDC (ThreadLocal) | `Reactor Context` + `ContextHolder` (로그의 traceId 만 MDC 로 자동 전파) |
 | Redis | `RedisTemplate` | `ReactiveRedisTemplate` |
 | 외부 API | `RestTemplate` | `WebClient` + `Resilience4j` Reactor 데코레이터 |
 | 테스트 | `@WebMvcTest` + `MockMvc` | `WebTestClient.bindToController` + `StepVerifier` |

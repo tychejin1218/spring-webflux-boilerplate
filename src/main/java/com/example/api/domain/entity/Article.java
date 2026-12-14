@@ -7,8 +7,10 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
@@ -45,6 +47,7 @@ public class Article {
   @Column("is_deleted")
   private Boolean isDeleted;
 
+  @CreatedBy
   @Column("created_by")
   private String createdBy;
 
@@ -52,6 +55,7 @@ public class Article {
   @Column("created_ts")
   private LocalDateTime createdTs;
 
+  @LastModifiedBy
   @Column("modified_by")
   private String modifiedBy;
 
@@ -97,16 +101,6 @@ public class Article {
    */
   public Article softDelete() {
     this.isDeleted = Boolean.TRUE;
-    return this;
-  }
-
-  /**
-   * 조회수 증가
-   *
-   * @return 증가된 엔티티
-   */
-  public Article increaseViewCount() {
-    this.viewCount = this.viewCount == null ? 1L : this.viewCount + 1L;
     return this;
   }
 }

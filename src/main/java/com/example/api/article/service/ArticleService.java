@@ -27,14 +27,16 @@ public class ArticleService {
   private final ArticleRepository articleRepository;
 
   /**
-   * 게시글 단건 조회
+   * 게시글 단건 조회 (조회수 1 증가)
    *
    * @param id 게시글 ID
    * @return 게시글 응답
    */
-  @Transactional(readOnly = true)
+  @Transactional
   public Mono<ArticleDto.ArticleResponse> getArticle(Long id) {
-    return articleRepository.findActiveById(id)
+    return articleRepository.increaseViewCount(id)
+        .filter(updated -> updated > 0)
+        .flatMap(updated -> articleRepository.findActiveById(id))
         .switchIfEmpty(Mono.error(
             new ApiException(ApiStatus.ARTICLE_NOT_FOUND)))
         .map(ArticleDto.ArticleResponse::from);

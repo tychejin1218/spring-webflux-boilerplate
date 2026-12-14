@@ -1,6 +1,7 @@
 package com.example.api.domain.repository;
 
 import com.example.api.domain.entity.Article;
+import org.springframework.data.r2dbc.repository.Modifying;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
@@ -40,4 +41,18 @@ public interface ArticleRepository extends ReactiveCrudRepository<Article, Long>
   @Query("SELECT * FROM app_article WHERE author_id = :authorId AND is_deleted = FALSE "
       + "ORDER BY created_ts DESC")
   Flux<Article> findAllActiveByAuthorId(Long authorId);
+
+  /**
+   * 조회수 1 증가
+   *
+   * <p>엔티티를 읽어 저장하지 않고 UPDATE 한 번으로 올려 동시 요청에서도 값이 유실되지 않는다
+   * 수정일시·수정자는 바꾸지 않는다
+   *
+   * @param id 게시글 ID
+   * @return 변경된 행 수 (게시글이 없거나 삭제됐으면 0)
+   */
+  @Modifying
+  @Query("UPDATE app_article SET view_count = view_count + 1 "
+      + "WHERE id = :id AND is_deleted = FALSE")
+  Mono<Integer> increaseViewCount(Long id);
 }

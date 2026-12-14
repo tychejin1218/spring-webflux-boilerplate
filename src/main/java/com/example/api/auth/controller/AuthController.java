@@ -34,4 +34,17 @@ public class AuthController implements AuthControllerDocs {
       @Valid @RequestBody AuthDto.LoginRequest request) {
     return authService.login(request).map(BaseResponse::ok);
   }
+
+  @Override
+  @PostMapping("/token/refresh")
+  public Mono<BaseResponse<AuthDto.TokenResponse>> refresh(
+      @Valid @RequestBody AuthDto.RefreshRequest request) {
+    return authService.refresh(request).map(BaseResponse::ok);
+  }
+
+  @Override
+  @PostMapping("/logout")
+  public Mono<BaseResponse<Void>> logout() {
+    return authService.logout().thenReturn(BaseResponse.ok());
+  }
 }

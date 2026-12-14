@@ -9,12 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Constants {
 
-  // 기본 패키지 경로
-  public static final String BASE_PACKAGE = "com.example.api";
-
-  // 임시 사용자 ID (인증 연동 전 사용)
-  public static final Long TEMP_USER_ID = 1L;
-
   // Reactor Context 키 — traceId 전파
   public static final String CTX_KEY_TRACE_ID = "traceId";
 

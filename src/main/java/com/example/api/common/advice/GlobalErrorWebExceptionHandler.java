@@ -1,10 +1,12 @@
 package com.example.api.common.advice;
 
+import com.example.api.common.constants.Constants;
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.response.ErrorResponse;
 import com.example.api.common.type.ApiStatus;
 import java.nio.charset.StandardCharsets;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.boot.autoconfigure.web.WebProperties;
 import org.springframework.boot.webflux.autoconfigure.error.AbstractErrorWebExceptionHandler;
 import org.springframework.boot.webflux.error.ErrorAttributes;
@@ -85,6 +87,14 @@ public class GlobalErrorWebExceptionHandler extends AbstractErrorWebExceptionHan
    * @return 변환된 오류 응답
    */
   private Mono<ServerResponse> renderErrorResponse(ServerRequest request) {
+    // 오류 처리기는 WebFilter 바깥에서 실행되어 Reactor Context 가 없으므로 로그용 traceId 를 직접 넣는다
+    try (MDC.MDCCloseable ignored = MDC.putCloseable(
+        Constants.CTX_KEY_TRACE_ID, request.exchange().getRequest().getId())) {
+      return resolveErrorResponse(request);
+    }
+  }
+
+  private Mono<ServerResponse> resolveErrorResponse(ServerRequest request) {
     Throwable throwable = getError(request);
     String method = request.method().name();
     String path = request.path();
