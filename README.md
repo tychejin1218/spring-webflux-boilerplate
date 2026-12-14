@@ -318,28 +318,6 @@ GitHub Actions(`.github/workflows/ci.yml`)가 push 와 PR 마다 `./gradlew buil
 
 ---
 
-## 의사결정 기록 (ADR)
-
-- [001 — 언제 WebFlux를 쓰고 언제 쓰지 않는가](docs/adr/001-when-to-use-webflux.md)
-- [002 — R2DBC vs JPA 선택](docs/adr/002-r2dbc-vs-jpa.md)
-- [003 — SSE vs WebSocket vs Long Polling](docs/adr/003-sse-vs-websocket.md)
-- [004 — 컨텍스트 전파 (Reactor Context vs ThreadLocal)](docs/adr/004-context-propagation.md)
-- [005 — Sinks vs Redis Pub/Sub vs Kafka](docs/adr/005-sinks-vs-redis-pubsub-vs-kafka.md)
-
----
-
-## 부하 테스트 시나리오
-
-k6 시나리오 3종과 측정 방법을 [`docs/benchmarks/`](docs/benchmarks/README.md) 에 둡니다. 측정 결과는 아직 싣지 않았습니다.
-
-```bash
-k6 run docs/benchmarks/k6-scenarios/01-simple-read.js --env BASE_URL=http://localhost:9091/api
-```
-
-시나리오 02 는 액세스 토큰과 외부 API 스텁이 필요합니다. 준비 사항은 가이드를 참고하세요.
-
----
-
 ## Docker 볼륨 초기화
 
 DB 를 초기화해야 할 때:

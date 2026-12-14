@@ -21,8 +21,6 @@ model: sonnet
 - 대상 파일 전체
 - `.claude/rules/reactive-patterns.md` — **필독**
 - `.claude/rules/data-access.md`
-- `docs/adr/004-context-propagation.md`
-- `docs/adr/005-sinks-vs-redis-pubsub-vs-kafka.md`
 - 관련 기존 구현 (notification, external 패키지)
 
 ## 전문 영역

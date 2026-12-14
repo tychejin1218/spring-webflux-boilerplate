@@ -4,8 +4,6 @@
 
 본 보일러플레이트는 **Spring Data R2DBC만 사용**한다. JPA·QueryDSL·MyBatis는 모두 블로킹이므로 채택하지 않는다.
 
-상세 트레이드오프: [ADR 002 — R2DBC vs JPA](../../docs/adr/002-r2dbc-vs-jpa.md)
-
 ## R2DBC의 주의점 (JPA와 가장 다른 부분)
 
 | 항목 | JPA | R2DBC |
@@ -203,4 +201,3 @@ public class ArticleQueryRepository {
 
 - [반응형 패턴](reactive-patterns.md)
 - [DB 컨벤션](db-conventions.md)
-- [ADR 002 — R2DBC vs JPA](../../docs/adr/002-r2dbc-vs-jpa.md)

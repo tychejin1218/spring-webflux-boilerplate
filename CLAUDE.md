@@ -142,20 +142,6 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 | [commenting.md](.claude/rules/commenting.md) | Javadoc·인라인 주석 작성 가이드 |
 | [testing.md](.claude/rules/testing.md) | StepVerifier·WebTestClient·Testcontainers |
 
-## 의사결정 기록 (ADR)
-
-상세 트레이드오프와 배경:
-
-- [001 — 언제 WebFlux를 쓰고 언제 쓰지 않는가](docs/adr/001-when-to-use-webflux.md)
-- [002 — R2DBC vs JPA 선택](docs/adr/002-r2dbc-vs-jpa.md)
-- [003 — SSE vs WebSocket vs Long Polling](docs/adr/003-sse-vs-websocket.md)
-- [004 — 컨텍스트 전파 (Reactor Context vs ThreadLocal)](docs/adr/004-context-propagation.md)
-- [005 — Sinks vs Redis Pub/Sub vs Kafka](docs/adr/005-sinks-vs-redis-pubsub-vs-kafka.md)
-
-## 부하 테스트
-
-k6 시나리오와 측정 방법: [docs/benchmarks/](docs/benchmarks/README.md) (측정 결과는 아직 없음. 측정하지 않은 수치나 표를 문서에 넣지 않는다)
-
 ## 정적 분석
 
 빌드 전 / PR 전 반드시 통과:

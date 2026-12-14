@@ -55,8 +55,6 @@ Flux.range(1, 5)
 
 WebFlux는 스레드를 자유롭게 전환하므로 **ThreadLocal·MDC는 신뢰 불가**. 모든 요청 단위 정보는 Reactor Context로 전파한다.
 
-상세: [ADR 004 — 컨텍스트 전파](../../docs/adr/004-context-propagation.md)
-
 ### 주입 (보통 WebFilter에서)
 
 ```java
@@ -165,8 +163,6 @@ public Flux<X> stream() {
 }
 ```
 
-상세 트레이드오프: [ADR 005 — Sinks vs Redis Pub/Sub vs Kafka](../../docs/adr/005-sinks-vs-redis-pubsub-vs-kafka.md)
-
 ## 11. WebClient + Resilience4j 합성 순서
 
 ```java
@@ -197,5 +193,3 @@ mono.checkpoint("ArticleService#getArticle")  // 특정 지점 표시
 ## 관련 문서
 
 - [데이터 접근 (R2DBC)](data-access.md)
-- [ADR 001 — WebFlux 채택 기준](../../docs/adr/001-when-to-use-webflux.md)
-- [ADR 004 — 컨텍스트 전파](../../docs/adr/004-context-propagation.md)
