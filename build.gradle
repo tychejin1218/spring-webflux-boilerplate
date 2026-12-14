@@ -37,6 +37,8 @@ configurations {
 
 ext {
     coverageEnabled = project.hasProperty("coverage")
+    // 전체 줄 커버리지 최소 기준 (현재 약 57%)
+    coverageMinimum = 0.50
     resilience4jVersion = '2.4.0'
 }
 
@@ -87,9 +89,6 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
-
-    // Apache Commons Lang
-    implementation 'org.apache.commons:commons-lang3:3.22.0'
 
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -223,16 +222,7 @@ jacocoTestCoverageVerification {
             limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-            }
-        }
-
-        // 핵심 클래스 기준 커버리지
-        rule {
-            element = 'CLASS'
-
-            limit {
-                counter = 'LINE'
-                value = 'COVEREDRATIO'
+                minimum = coverageMinimum
             }
         }
     }

@@ -56,6 +56,6 @@
 - [x] ArticleServiceTest — Mockito + StepVerifier
 - [x] AuthServiceTest — Mockito + StepVerifier
 - [x] ArticleControllerTest — WebTestClient.bindToController (슬라이스 어노테이션 미사용)
-- [x] ArticleRepositoryTest — @SpringBootTest + Testcontainers PostgreSQL
-- [x] Testcontainers BOM 추가 (testcontainersVersion = 1.21.3)
+- [x] ArticleRepositoryTest — @DataR2dbcTest + Testcontainers PostgreSQL
+- [x] Testcontainers 의존성 추가 (버전은 Spring Boot 가 관리)
 - [x] 빌드 + Checkstyle + PMD 통과

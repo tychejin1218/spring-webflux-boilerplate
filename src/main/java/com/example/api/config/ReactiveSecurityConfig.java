@@ -66,7 +66,6 @@ public class ReactiveSecurityConfig {
                 "/swagger-ui/**",
                 "/webjars/**",
                 "/api-docs/**",
-                "/v3/api-docs/**",
                 "/actuator/health",
                 "/actuator/info",
                 "/actuator/prometheus")

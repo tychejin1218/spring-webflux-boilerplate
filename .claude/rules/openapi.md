@@ -60,7 +60,7 @@ springdoc:
 
 `ReactiveSecurityConfig`에서 Swagger 경로는 인증 면제:
 - `/swagger-ui.html`, `/swagger-ui/**`, `/webjars/**`
-- `/api-docs/**`, `/v3/api-docs/**`
+- `/api-docs/**`
 
 ---
 

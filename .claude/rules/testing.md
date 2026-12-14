@@ -193,7 +193,7 @@ class ArticleRepositoryTest {
 
 - Docker가 로컬에서 동작 중이어야 함
 - 첫 실행 시 PostgreSQL 이미지 다운로드 (수 분 소요 가능)
-- 이미지 태그는 docker-compose.yml과 일치시킬 것 (`postgres:15-alpine`)
+- 테스트 이미지는 `postgres:15-alpine` 으로 고정한다 (docker-compose.yml 은 `postgres:latest`)
 - `@DataR2dbcTest` 는 웹·Redis·Security·Flyway 를 띄우지 않는다 → 스키마는 `ConnectionFactoryInitializer` 로 마이그레이션 스크립트를 직접 적용
 - `@ServiceConnection` 이 컨테이너 접속 정보를 `spring.r2dbc.*` 에 자동 연결 (`@DynamicPropertySource` 불필요)
 - 감사(`@CreatedDate`)·트랜잭션 매니저는 `@Import(R2dbcConfig.class)` 로 운영 설정과 맞춘다

@@ -100,7 +100,7 @@ docker compose up -d
 
 | 컨테이너 | 포트 | 접속 정보 |
 |---------|------|---------|
-| PostgreSQL 15 | 5432 | DB: `app`, User: `app`, PW: `app` (스키마는 앱 기동 시 Flyway 가 생성) |
+| PostgreSQL | 5432 | DB: `app`, User: `app`, PW: `app` (스키마는 앱 기동 시 Flyway 가 생성) |
 | Redis 7.0 | 6379 | 인증 없음 |
 
 ### 3. 애플리케이션 실행
