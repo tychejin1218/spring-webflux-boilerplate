@@ -166,12 +166,17 @@ class ApiFlowIntegrationTest extends IntegrationTestSupport {
   }
 
   @Test
-  @DisplayName("토큰 없이 게시글을 작성하면 401, 없는 게시글 조회는 404 ARTICLE_NOT_FOUND")
+  @DisplayName("토큰 없이 게시글을 작성하면 401 AUTH_UNAUTHORIZED, 없는 게시글 조회는 404 ARTICLE_NOT_FOUND")
   void insertArticle_withoutToken_and_getArticle_notFound() {
     webTestClient.post().uri("/api/articles")
         .bodyValue(Map.of("title", "제목", "content", "본문입니다."))
         .exchange()
-        .expectStatus().isUnauthorized();
+        .expectStatus().isUnauthorized()
+        .expectHeader().doesNotExist(HttpHeaders.WWW_AUTHENTICATE)
+        .expectBody()
+        .jsonPath("$.statusCode").isEqualTo("AUTH_UNAUTHORIZED")
+        .jsonPath("$.method").isEqualTo("POST")
+        .jsonPath("$.path").isEqualTo("/articles");
 
     webTestClient.get().uri("/api/articles/{id}", Long.MAX_VALUE)
         .exchange()

@@ -30,7 +30,7 @@ JWT 인증, WebClient + Resilience4j, Redis Pub/Sub, SSE, WebSocket 예제가 �
 src/main/java/com/example/api/
 ├── ApiApplication.java
 ├── common/                  # 공통 모듈
-│   ├── advice/              # GlobalErrorWebExceptionHandler (반응형 전역 예외 처리)
+│   ├── advice/              # GlobalErrorWebExceptionHandler (반응형 전역 예외 처리), SecurityExceptionHandler
 │   ├── component/           # ReactiveRedisComponent
 │   ├── constants/           # Constants
 │   ├── exception/           # ApiException
@@ -67,6 +67,7 @@ Controller / RouterFunction → Service → Repository (R2DBC) → Database
 | 항목 | 위치 |
 |------|------|
 | 반응형 전역 예외 처리 | `common/advice/GlobalErrorWebExceptionHandler.java` |
+| Security 인증·인가 실패 JSON 응답 | `common/advice/SecurityExceptionHandler.java` |
 | R2DBC 반응형 트랜잭션 | `config/R2dbcConfig.java` + `@Transactional` |
 | Reactor Context 전파 | `common/reactive/ContextHolder.java` |
 | 로그 traceId (Reactor Context → MDC 자동 전파) | `common/filter/TraceIdWebFilter.java` + `config/ContextPropagationConfig.java` |

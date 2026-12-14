@@ -1,6 +1,7 @@
 package com.example.api.config;
 
 import com.example.api.auth.jwt.JwtAuthenticationWebFilter;
+import com.example.api.common.advice.SecurityExceptionHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,7 +26,8 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
  *   <li>/actuator/health, /actuator/info — 헬스체크</li>
  * </ul>
  *
- * <p>그 외 모든 요청은 인증 필요
+ * <p>그 외 모든 요청은 인증 필요. 인증·인가 실패는 {@link SecurityExceptionHandler} 가
+ * ErrorResponse JSON(401 AUTH_UNAUTHORIZED, 403 PERMISSION_FORBIDDEN)으로 응답한다
  */
 @Configuration
 @EnableWebFluxSecurity
@@ -33,6 +35,7 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 public class ReactiveSecurityConfig {
 
   private final JwtAuthenticationWebFilter jwtAuthenticationWebFilter;
+  private final SecurityExceptionHandler securityExceptionHandler;
 
   /**
    * BCrypt 비밀번호 인코더
@@ -57,6 +60,9 @@ public class ReactiveSecurityConfig {
         .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
         .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
         .addFilterAt(jwtAuthenticationWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+        .exceptionHandling(handling -> handling
+            .authenticationEntryPoint(securityExceptionHandler)
+            .accessDeniedHandler(securityExceptionHandler))
         .authorizeExchange(exchange -> exchange
             .pathMatchers(HttpMethod.POST, "/auth/**").permitAll()
             .pathMatchers(HttpMethod.GET, "/articles", "/articles/**").permitAll()

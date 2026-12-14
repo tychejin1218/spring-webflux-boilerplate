@@ -21,7 +21,8 @@ com.example.api/
 │
 ├── common/                          # 공통 패키지
 │   ├── advice/
-│   │   └── GlobalErrorWebExceptionHandler.java   # AbstractErrorWebExceptionHandler 기반 반응형 전역 예외 처리
+│   │   ├── GlobalErrorWebExceptionHandler.java   # AbstractErrorWebExceptionHandler 기반 반응형 전역 예외 처리
+│   │   └── SecurityExceptionHandler.java         # Security 인증(401)·인가(403) 실패를 ErrorResponse JSON 으로 응답
 │   ├── component/
 │   │   └── ReactiveRedisComponent.java           # Reactive Redis 조회·저장·삭제 (Cache-Aside + 장애 격리)
 │   ├── constants/Constants.java                  # CTX_KEY_TRACE_ID, CTX_KEY_USER_ID
