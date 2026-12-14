@@ -1,3 +1,9 @@
+---
+paths:
+  - "src/main/java/**/entity/**/*.java"
+  - "src/main/resources/**/*.sql"
+  - "**/*.sql"
+---
 # DB 네이밍 컨벤션 (PostgreSQL)
 
 PostgreSQL 기준 규칙. MySQL 보일러플레이트와 대부분 동일하나 일부 자료형·구문이 다르다.

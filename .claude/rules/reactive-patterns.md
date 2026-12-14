@@ -1,3 +1,7 @@
+---
+paths:
+  - "src/main/java/**/*.java"
+---
 # Reactive 패턴 가이드
 
 WebFlux 환경에서만 적용되는 핵심 패턴과 함정.

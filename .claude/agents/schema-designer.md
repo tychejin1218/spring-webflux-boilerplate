@@ -6,7 +6,7 @@ description: |
   <example>ERD 보고 Entity 만들어줘</example>
   <example>컬럼 목록 줄게, R2DBC Entity랑 Flyway 마이그레이션 만들어줘</example>
 color: cyan
-tools: ["Read", "Glob", "Grep", "Write", "Edit"]
+tools: Read, Glob, Grep, Write, Edit
 model: sonnet
 ---
 

@@ -91,7 +91,7 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 9. (필요 시) `ReactiveSecurityConfig`에 허용 경로 추가
 10. 테스트 작성
 
-상세 가이드 + 체크리스트: [package.md](.claude/rules/package.md)
+상세 가이드 + 체크리스트: [new-package-guide.md](.claude/skills/crud/new-package-guide.md) (`/crud` 스킬이 사용)
 
 ## 정적 분석
 
@@ -106,25 +106,17 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 
 ## Claude Code 자동화 도구
 
-### 커맨드 (`/xxx`) — 명시적 호출
-
-| 커맨드 | 에이전트 | 역할 |
-|--------|---------|------|
-| `/crud <Entity 파일>` | `crud-generator` | Repository·DTO·Service·Controller·Test 일괄 생성 (R2DBC) |
-| `/review <파일명>` | `code-reviewer` | 버그·성능·보안·반응형 함정·컨벤션 리뷰 |
-| `/perf <파일명>` | `performance-inspector` | 블로킹 호출·R2DBC 비효율·캐시·회복탄력성·백프레셔 검사 |
-| `/refactor <파일명>` | — | 리팩토링 (분석 → 계획 승인 → 실행) |
-| `/api-doc <파일명>` | — | Swagger ControllerDocs 인터페이스 자동 생성 (Mono/Flux 반환) |
-| `/explain <파일명>` | — | 코드 흐름·로직 설명 |
-| `/commit` | — | 변경사항 정리 후 컨벤션에 맞춘 커밋 메시지 작성 |
-
-### 스킬 (`/xxx`) — 명시적 호출
+### 스킬 (`/xxx`)
 
 | 스킬 | 역할 |
 |------|------|
+| `/crud <Entity 파일>` | `crud-generator` 에이전트로 Repository·DTO·Service·Controller·Test 생성 (R2DBC) |
 | `/check [파일명]` | Google Style 포맷 정렬 + Checkstyle/PMD 정적 분석 |
 | `/test <파일명>` | 테스트 코드 생성 (StepVerifier·WebTestClient·Testcontainers) |
 | `/cleanup <파일명>` | import 정리 + 임시 코드 제거 |
+
+코드 리뷰, 설명, 리팩토링, 성능 점검, ControllerDocs 추가는 스킬 없이 말로 요청한다. 기준은 `.claude/rules/` 가 자동으로 로드된다
+(예: "ArticleService 리뷰해줘", "ArticleController 에 ControllerDocs 붙여줘").
 
 ### 에이전트 — 대화 맥락에 따라 자동 호출
 
@@ -134,14 +126,15 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 | `reactive-specialist` | 복잡한 Mono/Flux 합성·Sinks·백프레셔 설계 요청 시 |
 | `schema-designer` | 새 테이블 설계·Entity 생성 요청 시 |
 
-상세는 `.claude/agents/`, `.claude/skills/`, `.claude/commands/` 디렉토리 참조.
+상세는 `.claude/agents/`, `.claude/skills/` 디렉토리 참조.
 
 ## 상세 규칙 (`.claude/rules/`)
 
-| 룰 | 내용 |
+`.claude/rules/` 의 규칙은 해당 경로의 파일을 다룰 때 자동으로 로드된다.
+
+| 규칙 | 내용 |
 |------|------|
 | [architecture.md](.claude/rules/architecture.md) | 4계층 구조 + 패키지 구성 + 디자인 패턴 |
-| [package.md](.claude/rules/package.md) | 새 패키지 추가 단계별 가이드 + 체크리스트 |
 | [naming-conventions.md](.claude/rules/naming-conventions.md) | 파일·메서드·DTO·API URL 네이밍 |
 | [data-access.md](.claude/rules/data-access.md) | R2DBC Entity·Repository·트랜잭션 패턴 |
 | [reactive-patterns.md](.claude/rules/reactive-patterns.md) | 블로킹 격리·Schedulers·Context·백프레셔·Sinks |

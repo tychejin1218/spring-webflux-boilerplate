@@ -1,3 +1,9 @@
+---
+paths:
+  - "src/main/java/**/controller/**/*.java"
+  - "src/main/java/**/dto/**/*.java"
+  - "src/main/java/**/config/OpenApiConfig.java"
+---
 # OpenAPI (SpringDoc) 가이드
 
 ## 의존성

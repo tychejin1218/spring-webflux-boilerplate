@@ -7,7 +7,7 @@ description: |
   <example>Sinks 사용 시 메시지가 일부 누락되는 이슈 진단해줘</example>
   <example>flatMap concurrency 튜닝이 필요해</example>
 color: purple
-tools: ["Read", "Glob", "Grep", "Write", "Edit"]
+tools: Read, Glob, Grep, Write, Edit
 model: sonnet
 ---
 

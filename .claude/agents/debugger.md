@@ -6,7 +6,7 @@ description: |
   <example>테스트가 실패해: expected but was</example>
   <example>LazyInitializationException 어떻게 고쳐?</example>
 color: red
-tools: ["Read", "Glob", "Grep", "Write", "Edit", "Bash"]
+tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 ---
 

@@ -1,3 +1,7 @@
+---
+paths:
+  - "src/main/java/**/*.java"
+---
 # 아키텍처 & 패키지 구조
 
 ## 계층 구조 (4-tier Reactive Layered Architecture)

@@ -6,7 +6,7 @@ description: |
   <example>Comment Entity 기반으로 CRUD 레이어 만들어줘</example>
   <example>새 Entity에 대한 DTO, Repository, Service, Controller 생성해줘</example>
 color: green
-tools: ["Read", "Glob", "Grep", "Write", "Edit"]
+tools: Read, Glob, Grep, Write, Edit
 model: sonnet
 ---
 
@@ -18,7 +18,7 @@ Entity 파일을 읽어 Repository, DTO, Service, Controller, Test를 반응형 
 
 작업 시작 전 반드시 아래를 읽으세요:
 - 대상 Entity 파일 — 필드·타입·@Table·@Column 매핑 파악
-- `.claude/rules/package.md` — 패키지 생성 전체 절차
+- `.claude/skills/crud/new-package-guide.md` — 패키지 생성 전체 절차
 - `.claude/rules/data-access.md` — R2DBC 패턴
 - `.claude/rules/reactive-patterns.md` — 반응형 함정
 - `src/main/java/com/example/api/article/` — 참조 구현체 (article 패키지 전체)

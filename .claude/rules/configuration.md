@@ -1,3 +1,9 @@
+---
+paths:
+  - "build.gradle"
+  - "src/main/resources/**/*.yml"
+  - "src/main/java/**/config/**/*.java"
+---
 # 설정 & 인프라
 
 ## 프로파일 구조

@@ -35,7 +35,7 @@ public class {EntityName} {
 
 참조: `domain/entity/Article.java`, `domain/entity/Member.java`
 
-상세 규칙: [data-access.md](data-access.md)
+상세 규칙: [data-access.md](../../rules/data-access.md)
 
 ## 2. Flyway 마이그레이션 추가
 
@@ -58,7 +58,7 @@ COMMENT ON TABLE app_{name} IS '...';
 CREATE INDEX idx_app_{name}_01 ON app_{name} (...);
 ```
 
-상세 규칙: [db-conventions.md](db-conventions.md)
+상세 규칙: [db-conventions.md](../../rules/db-conventions.md)
 
 ## 3. Reactive Repository 생성
 
@@ -122,7 +122,7 @@ public class {패키지명}Dto {
 - Response DTO: `@Getter @Builder @NoArgsConstructor @AllArgsConstructor` (Setter 미사용 — `from()` / builder로만 생성)
 - 외부 JSON 파싱 DTO (Redis·외부 API): `@Getter @Setter @NoArgsConstructor`
 
-상세: [naming-conventions.md](naming-conventions.md)
+상세: [naming-conventions.md](../../rules/naming-conventions.md)
 
 ## 5. Service 생성
 
@@ -202,7 +202,7 @@ public interface {패키지명}ControllerDocs {
 }
 ```
 
-상세: [openapi.md](openapi.md)
+상세: [openapi.md](../../rules/openapi.md)
 
 ## 7. Controller 생성
 
@@ -270,7 +270,7 @@ public GroupedOpenApi xxxApi() {
 
 ## 11. 테스트 작성
 
-상세: [testing.md](testing.md)
+상세: [testing.md](../../rules/testing.md)
 
 - 서비스: Mockito + StepVerifier
 - 컨트롤러: `WebTestClient.bindToController`

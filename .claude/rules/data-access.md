@@ -1,3 +1,9 @@
+---
+paths:
+  - "src/main/java/**/entity/**/*.java"
+  - "src/main/java/**/repository/**/*.java"
+  - "src/main/java/**/service/**/*.java"
+---
 # 데이터 접근 (R2DBC)
 
 ## 기본 원칙
