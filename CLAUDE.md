@@ -1,9 +1,9 @@
-# 프로젝트 개요
+# spring-webflux-boilerplate
 
 Spring Boot 4 + WebFlux + R2DBC 기반 반응형 백엔드 보일러플레이트.
 MVC + JPA 기반 `springboot-boilerplate` 의 반응형 버전으로, WebFlux 와 R2DBC 로 논블로킹 I/O 를 구성한다.
 
-- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.9**
+- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.9.3**
 - **Spring WebFlux** + **Spring Data R2DBC (PostgreSQL 15)** + **Reactive Redis**
 - **Spring Security Reactive** + **Resilience4j** + **SpringDoc OpenAPI WebFlux**
 - **Checkstyle 12.3.1** + **PMD 7.21.0** + **JaCoCo 0.8.14**
@@ -27,7 +27,7 @@ docker compose up -d                # 인프라 기동 (PostgreSQL 5432, Redis 6
 
 상세: [configuration.md](.claude/rules/configuration.md)
 
-## 4계층 반응형 아키텍처
+## 아키텍처
 
 ```
 Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrudRepository) → R2DBC → PostgreSQL
@@ -35,7 +35,7 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 
 상세 패키지 구조: [architecture.md](.claude/rules/architecture.md)
 
-## MVC 보일러플레이트와의 차이점
+### MVC 보일러플레이트와의 차이점
 
 | 항목 | springboot-boilerplate (MVC) | spring-webflux-boilerplate (WebFlux) |
 |------|-----------------------------|--------------------------------------|
@@ -77,7 +77,7 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 
 상세: [reactive-patterns.md](.claude/rules/reactive-patterns.md), [data-access.md](.claude/rules/data-access.md)
 
-## 새 패키지 추가 순서
+### 새 패키지 추가 순서
 
 요약:
 1. `domain/entity/{Entity}.java`
@@ -92,6 +92,17 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 10. 테스트 작성
 
 상세 가이드 + 체크리스트: [package.md](.claude/rules/package.md)
+
+## 정적 분석
+
+빌드 전 / PR 전 반드시 통과:
+
+```bash
+./gradlew checkstyleMain pmdMain
+```
+
+- Checkstyle: Google Style + 2칸 들여쓰기 + Javadoc 필수
+- PMD: 커스텀 규칙셋 (`config/pmd/custom-ruleset.xml`)
 
 ## Claude Code 자동화 도구
 
@@ -141,17 +152,6 @@ Controller (Mono/Flux) → Service (@Transactional) → Repository (ReactiveCrud
 | [datetime.md](.claude/rules/datetime.md) | UTC/KST 변환·ZonedDateTime 패턴 |
 | [commenting.md](.claude/rules/commenting.md) | Javadoc·인라인 주석 작성 가이드 |
 | [testing.md](.claude/rules/testing.md) | StepVerifier·WebTestClient·Testcontainers |
-
-## 정적 분석
-
-빌드 전 / PR 전 반드시 통과:
-
-```bash
-./gradlew checkstyleMain pmdMain
-```
-
-- Checkstyle: Google Style + 2칸 들여쓰기 + Javadoc 필수
-- PMD: 커스텀 규칙셋 (`config/pmd/custom-ruleset.xml`)
 
 ## 트러블슈팅
 
