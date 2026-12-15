@@ -6,6 +6,7 @@ import com.example.api.domain.entity.Article;
 import com.example.api.domain.repository.ArticleRepository;
 import com.example.api.support.IntegrationTestSupport;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
@@ -16,6 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -286,6 +289,27 @@ class ApiFlowIntegrationTest extends IntegrationTestSupport {
         .jsonPath("$.data.content.length()").isEqualTo(1)
         .jsonPath("$.data.content[0].title").isEqualTo("글 1")
         .jsonPath("$.data.last").isEqualTo(true);
+  }
+
+  @Test
+  @DisplayName("SSE 는 알림이 없어도 연결 직후 응답을 시작한다 (keep-alive 15초를 기다리지 않는다)")
+  void sse_respondsImmediatelyAfterConnect() {
+    // SSE 리더는 주석 줄을 건너뛰므로 원시 바이트로 첫 조각을 읽는다
+    Flux<String> firstChunk = WebClient.create("http://localhost:" + port)
+        .get().uri("/api/notifications/sse")
+        .accept(MediaType.TEXT_EVENT_STREAM)
+        .exchangeToFlux(response -> response.bodyToFlux(DataBuffer.class))
+        .map(buffer -> {
+          String text = buffer.toString(StandardCharsets.UTF_8);
+          DataBufferUtils.release(buffer);
+          return text;
+        })
+        .take(1)
+        .timeout(Duration.ofSeconds(3));
+
+    StepVerifier.create(firstChunk)
+        .assertNext(text -> assertThat(text).startsWith(":connected"))
+        .verifyComplete();
   }
 
   @Test

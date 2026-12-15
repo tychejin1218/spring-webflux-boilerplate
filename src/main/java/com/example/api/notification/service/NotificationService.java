@@ -2,10 +2,11 @@ package com.example.api.notification.service;
 
 import com.example.api.notification.dto.NotificationDto;
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import java.util.concurrent.atomic.AtomicLong;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.stereotype.Service;
@@ -78,8 +79,13 @@ public class NotificationService {
 
   /**
    * Redis 구독 해제
+   *
+   * <p>{@code @PreDestroy} 가 아니라 컨텍스트 종료 이벤트에서 해제한다. Redis 연결 팩토리는 종료 초반의
+   * 생명주기 정지 단계에서 연결 풀을 닫는데, {@code @PreDestroy} 는 그보다 늦게 불린다. 그러면 이미 닫힌 풀에
+   * Pub/Sub 연결을 돌려주려다 {@code PoolException} 이 난다. {@link ContextClosedEvent} 는 생명주기 정지보다
+   * 먼저 발행된다
    */
-  @PreDestroy
+  @EventListener(ContextClosedEvent.class)
   public void unsubscribe() {
     if (subscription != null) {
       subscription.dispose();

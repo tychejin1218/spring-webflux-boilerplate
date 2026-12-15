@@ -61,6 +61,9 @@ public class NotificationHandler {
    * <p>15초마다 빈 keep-alive 이벤트를 전송하여 중간 프록시·로드밸런서의
    * 유휴 커넥션 끊김을 방지한다
    *
+   * <p>WebFlux 는 스트림의 첫 항목이 나와야 응답 헤더를 보낸다. 연결하자마자 주석 이벤트({@code :connected})를
+   * 하나 보내 연결을 바로 연다. 주석은 클라이언트의 이벤트로 잡히지 않는다
+   *
    * @param request 서버 요청
    * @return SSE 스트림 응답
    */
@@ -78,7 +81,11 @@ public class NotificationHandler {
                 .<NotificationDto.NotificationResponse>builder()
                 .event("keep-alive")
                 .comment("ping")
-                .build()));
+                .build()))
+        .startWith(ServerSentEvent
+            .<NotificationDto.NotificationResponse>builder()
+            .comment("connected")
+            .build());
 
     return ServerResponse.ok()
         .contentType(MediaType.TEXT_EVENT_STREAM)
