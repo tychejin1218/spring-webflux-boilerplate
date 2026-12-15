@@ -155,6 +155,7 @@ src/main/resources/
 | `JWT_SECRET` | JWT 서명 키. 32바이트 이상 랜덤 (예: `openssl rand -base64 48`) |
 | `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL 접속 정보 (`DB_PORT` 는 선택, 기본 5432) |
 | `REDIS_HOST` | Redis 호스트 (`REDIS_PORT` 는 선택, 기본 6379) |
+| `CORS_ALLOWED_ORIGINS` | CORS 허용 출처 (쉼표 구분). `local` 은 기본값 `http://localhost:5173,http://localhost:3000`, 그 외 프로파일은 필수 |
 | `EXTERNAL_API_BASE_URL` | 선택. 외부 API 주소 (기본 JSONPlaceholder) |
 
 > 과거 커밋에 포함된 JWT 키와 DB 비밀번호는 git 히스토리에 그대로 남아 있습니다.
@@ -177,7 +178,7 @@ src/main/resources/
 
 | 메서드 | 경로 | 설명 | 인증 필요 |
 |-------|------|------|---------|
-| GET | `/api/articles` | 게시글 목록 조회 | X |
+| GET | `/api/articles?authorId=&page=0&size=20` | 게시글 목록 페이징 조회 (최신순. `size` 기본 20, 최대 100) | X |
 | GET | `/api/articles/{id}` | 게시글 단건 조회 (조회수 1 증가) | X |
 | POST | `/api/articles` | 게시글 작성 | O |
 | PUT | `/api/articles/{id}` | 게시글 수정 (작성자만, 아니면 403) | O |
@@ -194,12 +195,14 @@ src/main/resources/
 
 | 메서드 | 경로 | 설명 | 인증 필요 |
 |-------|------|------|---------|
-| POST | `/api/notifications` | 알림 발행 (Redis Pub/Sub 로 모든 인스턴스에 전파) | X |
+| POST | `/api/notifications` | 알림 발행 (Redis Pub/Sub 로 모든 인스턴스에 전파) | O |
 | GET | `/api/notifications/sse` | 알림 구독 (SSE) | X |
-| WebSocket | `/api/ws/notifications` | 알림 양방향 통신 | X |
+| WebSocket | `/api/ws/notifications` | 알림 양방향 통신 (연결할 때 `Authorization` 헤더 필요) | O |
 | GET | `/api/demo/backpressure?strategy=buffer\|drop\|latest&count=50` | 백프레셔 전략 비교 (SSE) | X |
 
 **인증 방식**: JWT Bearer Token (`Authorization: Bearer {accessToken}`)
+
+WebSocket 은 연결 요청의 `Authorization` 헤더로 인증합니다. 브라우저의 `WebSocket` 은 헤더를 붙일 수 없으므로, 브라우저에서 쓰려면 구독은 SSE 로 하거나 연결용 일회성 티켓 같은 별도 인증을 추가해야 합니다.
 
 리프레시 토큰은 회원별로 Redis 에 하나만 저장합니다. 재발급하면 이전 리프레시 토큰은 쓸 수 없고, 리프레시 토큰으로는 API 를 호출할 수 없습니다.
 
@@ -226,13 +229,14 @@ curl -X POST http://localhost:9091/api/articles \
 # 터미널 A — SSE 구독
 curl -N http://localhost:9091/api/notifications/sse
 
-# 터미널 B — 알림 발행
+# 터미널 B — 알림 발행 (인증 필요)
 curl -X POST http://localhost:9091/api/notifications \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"message":"실시간 알림 테스트"}'
 
 # WebSocket (websocat 필요)
-websocat ws://localhost:9091/api/ws/notifications
+websocat -H "Authorization: Bearer $TOKEN" ws://localhost:9091/api/ws/notifications
 ```
 
 ---
@@ -249,6 +253,12 @@ websocat ws://localhost:9091/api/ws/notifications
 
 ```json
 {"statusCode": "ARTICLE_NOT_FOUND", "message": "존재하지 않는 게시글입니다.", "method": "GET", "path": "/articles/0", "timestamp": "20260101000000"}
+```
+
+목록 조회는 `data` 에 페이징 응답(`PageResponse`)을 담습니다. `page` 는 0부터 시작합니다.
+
+```json
+{"statusCode": "OK", "message": "성공", "data": {"content": [{"id": 3, "title": "..."}], "page": 0, "size": 20, "totalElements": 42, "totalPages": 3, "last": false}}
 ```
 
 `statusCode` 에는 `ApiStatus` enum 이름이 그대로 들어갑니다. 코드 목록은 [`ApiStatus.java`](src/main/java/com/example/api/common/type/ApiStatus.java) 와 [`.claude/rules/api-response.md`](.claude/rules/api-response.md) 에 있습니다.

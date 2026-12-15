@@ -25,22 +25,44 @@ public interface ArticleRepository extends ReactiveCrudRepository<Article, Long>
   Mono<Article> findActiveById(Long id);
 
   /**
-   * 삭제되지 않은 게시글 전체 조회 (최신순)
+   * 삭제되지 않은 게시글을 최신순으로 한 페이지 조회
    *
+   * @param limit  페이지 크기
+   * @param offset 건너뛸 건수
    * @return 게시글 스트림
    */
-  @Query("SELECT * FROM app_article WHERE is_deleted = FALSE ORDER BY created_ts DESC")
-  Flux<Article> findAllActive();
+  @Query("SELECT * FROM app_article WHERE is_deleted = FALSE "
+      + "ORDER BY created_ts DESC, id DESC LIMIT :limit OFFSET :offset")
+  Flux<Article> findAllActive(int limit, long offset);
 
   /**
-   * 작성자별 게시글 조회 (최신순)
+   * 삭제되지 않은 게시글 수
+   *
+   * @return 게시글 수
+   */
+  @Query("SELECT COUNT(*) FROM app_article WHERE is_deleted = FALSE")
+  Mono<Long> countActive();
+
+  /**
+   * 작성자의 삭제되지 않은 게시글을 최신순으로 한 페이지 조회
    *
    * @param authorId 작성자 ID
+   * @param limit    페이지 크기
+   * @param offset   건너뛸 건수
    * @return 게시글 스트림
    */
   @Query("SELECT * FROM app_article WHERE author_id = :authorId AND is_deleted = FALSE "
-      + "ORDER BY created_ts DESC")
-  Flux<Article> findAllActiveByAuthorId(Long authorId);
+      + "ORDER BY created_ts DESC, id DESC LIMIT :limit OFFSET :offset")
+  Flux<Article> findAllActiveByAuthorId(Long authorId, int limit, long offset);
+
+  /**
+   * 작성자의 삭제되지 않은 게시글 수
+   *
+   * @param authorId 작성자 ID
+   * @return 게시글 수
+   */
+  @Query("SELECT COUNT(*) FROM app_article WHERE author_id = :authorId AND is_deleted = FALSE")
+  Mono<Long> countActiveByAuthorId(Long authorId);
 
   /**
    * 조회수 1 증가

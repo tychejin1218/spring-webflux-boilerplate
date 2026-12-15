@@ -3,6 +3,7 @@ package com.example.api.article.controller;
 import com.example.api.article.dto.ArticleDto;
 import com.example.api.article.service.ArticleService;
 import com.example.api.common.response.BaseResponse;
+import com.example.api.common.response.PageResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
@@ -37,9 +37,12 @@ public class ArticleController implements ArticleControllerDocs {
 
   @Override
   @GetMapping
-  public Flux<ArticleDto.ArticleResponse> getArticleList(
-      @RequestParam(required = false) Long authorId) {
-    return articleService.getArticleList(ArticleDto.ArticleListRequest.of(authorId));
+  public Mono<BaseResponse<PageResponse<ArticleDto.ArticleResponse>>> getArticleList(
+      @RequestParam(required = false) Long authorId,
+      @RequestParam(required = false) Integer page,
+      @RequestParam(required = false) Integer size) {
+    return articleService.getArticleList(ArticleDto.ArticleListRequest.of(authorId, page, size))
+        .map(BaseResponse::ok);
   }
 
   @Override

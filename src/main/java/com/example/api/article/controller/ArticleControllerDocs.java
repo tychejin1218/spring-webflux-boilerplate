@@ -3,13 +3,14 @@ package com.example.api.article.controller;
 import com.example.api.article.dto.ArticleDto;
 import com.example.api.common.response.BaseResponse;
 import com.example.api.common.response.ErrorResponse;
+import com.example.api.common.response.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
@@ -41,14 +42,22 @@ public interface ArticleControllerDocs {
   Mono<BaseResponse<ArticleDto.ArticleResponse>> getArticle(Long id);
 
   /**
-   * 게시글 목록 조회
+   * 게시글 목록 페이징 조회
    *
    * @param authorId 작성자 ID (선택)
-   * @return 게시글 응답 스트림
+   * @param page     페이지 번호 (0부터, 기본 0)
+   * @param size     페이지 크기 (기본 20, 최대 100)
+   * @return 게시글 페이징 응답
    */
-  @Operation(summary = "게시글 목록 조회", description = "전체 또는 작성자별 게시글을 조회합니다.")
+  @Operation(
+      summary = "게시글 목록 조회",
+      description = "전체 또는 작성자별 게시글을 최신순으로 한 페이지씩 조회합니다. "
+          + "page 는 0부터, size 는 기본 20·최대 100 이며 범위를 벗어나면 허용 범위로 맞춥니다.")
   @ApiResponse(responseCode = "200", description = "조회 성공")
-  Flux<ArticleDto.ArticleResponse> getArticleList(Long authorId);
+  Mono<BaseResponse<PageResponse<ArticleDto.ArticleResponse>>> getArticleList(
+      @Parameter(description = "작성자 ID (선택)", example = "1") Long authorId,
+      @Parameter(description = "페이지 번호 (0부터)", example = "0") Integer page,
+      @Parameter(description = "페이지 크기 (1~100)", example = "20") Integer size);
 
   /**
    * 게시글 생성

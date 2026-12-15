@@ -30,11 +30,47 @@ public class ArticleDto {
   @Schema(description = "게시글 목록 조회 요청")
   public static class ArticleListRequest {
 
+    /** 기본 페이지 크기 */
+    public static final int DEFAULT_SIZE = 20;
+
+    /** 한 번에 조회할 수 있는 최대 건수 */
+    public static final int MAX_SIZE = 100;
+
     @Schema(description = "작성자 ID (선택)", example = "1")
     private Long authorId;
 
-    public static ArticleListRequest of(Long authorId) {
-      return ArticleListRequest.builder().authorId(authorId).build();
+    @Schema(description = "페이지 번호 (0부터)", example = "0")
+    private int page;
+
+    @Schema(description = "페이지 크기 (1~100)", example = "20")
+    private int size;
+
+    /**
+     * 목록 조회 요청 생성
+     *
+     * <p>범위를 벗어난 값은 오류로 돌려주지 않고 허용 범위로 맞춘다.
+     * page 가 없거나 음수면 0, size 가 없거나 1 미만이면 {@value #DEFAULT_SIZE}, 최대 {@value #MAX_SIZE}.
+     *
+     * @param authorId 작성자 ID (선택)
+     * @param page     페이지 번호 (0부터)
+     * @param size     페이지 크기
+     * @return 목록 조회 요청
+     */
+    public static ArticleListRequest of(Long authorId, Integer page, Integer size) {
+      return ArticleListRequest.builder()
+          .authorId(authorId)
+          .page(page == null || page < 0 ? 0 : page)
+          .size(size == null || size < 1 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE))
+          .build();
+    }
+
+    /**
+     * 건너뛸 건수
+     *
+     * @return page * size
+     */
+    public long offset() {
+      return (long) page * size;
     }
   }
 

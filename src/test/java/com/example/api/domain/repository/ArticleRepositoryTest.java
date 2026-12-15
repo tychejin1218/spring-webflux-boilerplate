@@ -84,14 +84,43 @@ class ArticleRepositoryTest {
   }
 
   @Test
-  @DisplayName("findAllActiveByAuthorId는 다른 작성자 글을 제외한다")
+  @DisplayName("findAllActiveByAuthorId는 다른 작성자 글을 제외하고, 건수도 작성자 기준이다")
   void findAllActiveByAuthorId_filters_by_author() {
     StepVerifier.create(
             articleRepository.save(Article.of("a", "1", 1L))
                 .then(articleRepository.save(Article.of("b", "2", 1L)))
                 .then(articleRepository.save(Article.of("c", "3", 2L)))
-                .thenMany(articleRepository.findAllActiveByAuthorId(1L)))
+                .thenMany(articleRepository.findAllActiveByAuthorId(1L, 10, 0L)))
         .expectNextCount(2)
+        .verifyComplete();
+
+    StepVerifier.create(articleRepository.countActiveByAuthorId(1L))
+        .expectNext(2L)
+        .verifyComplete();
+    StepVerifier.create(articleRepository.countActive())
+        .expectNext(3L)
+        .verifyComplete();
+  }
+
+  @Test
+  @DisplayName("findAllActive는 최신순으로 limit, offset 만큼만 조회하고 삭제된 글은 제외한다")
+  void findAllActive_pages_in_latest_order() {
+    articleRepository.save(Article.of("1번", "본문", 1L)).block();
+    articleRepository.save(Article.of("2번", "본문", 1L)).block();
+    articleRepository.save(Article.of("3번", "본문", 1L)).block();
+    articleRepository.save(Article.of("삭제", "본문", 1L))
+        .map(Article::softDelete)
+        .flatMap(articleRepository::save)
+        .block();
+
+    StepVerifier.create(articleRepository.findAllActive(2, 0L).map(Article::getTitle))
+        .expectNext("3번", "2번")
+        .verifyComplete();
+    StepVerifier.create(articleRepository.findAllActive(2, 2L).map(Article::getTitle))
+        .expectNext("1번")
+        .verifyComplete();
+    StepVerifier.create(articleRepository.countActive())
+        .expectNext(3L)
         .verifyComplete();
   }
 }

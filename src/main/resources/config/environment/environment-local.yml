@@ -18,6 +18,10 @@ springdoc:
   default-consumes-media-type: application/json;charset=UTF-8
   default-produces-media-type: application/json;charset=UTF-8
 
+# CORS 설정 — 허용할 출처 (쉼표 구분). 로컬은 프런트 개발 서버 주소를 기본값으로 둔다
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
 # JWT 설정 — 로컬 전용 더미 키 (배포 환경에서는 절대 사용 금지, 환경변수 JWT_SECRET 로 덮어쓰기 가능)
 jwt:
   secret: ${JWT_SECRET:local-only-dummy-key-do-not-use-in-any-deployed-env-0000}

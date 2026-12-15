@@ -3,6 +3,7 @@ package com.example.api.article.service;
 import com.example.api.article.dto.ArticleDto;
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.reactive.ContextHolder;
+import com.example.api.common.response.PageResponse;
 import com.example.api.common.type.ApiStatus;
 import com.example.api.domain.entity.Article;
 import com.example.api.domain.repository.ArticleRepository;
@@ -43,19 +44,28 @@ public class ArticleService {
   }
 
   /**
-   * 게시글 목록 조회
+   * 게시글 목록 페이징 조회
    *
-   * <p>authorId가 지정되면 작성자별 조회, 미지정 시 전체 조회
+   * <p>authorId가 지정되면 작성자별 조회, 미지정 시 전체 조회.
+   * 한 페이지의 목록과 전체 건수를 함께 조회해 페이징 응답으로 묶는다
    *
-   * @param request 목록 조회 요청
-   * @return 게시글 응답 스트림
+   * @param request 목록 조회 요청 (작성자, 페이지 번호, 페이지 크기)
+   * @return 게시글 페이징 응답
    */
   @Transactional(readOnly = true)
-  public Flux<ArticleDto.ArticleResponse> getArticleList(ArticleDto.ArticleListRequest request) {
-    Flux<Article> source = request.getAuthorId() == null
-        ? articleRepository.findAllActive()
-        : articleRepository.findAllActiveByAuthorId(request.getAuthorId());
-    return source.map(ArticleDto.ArticleResponse::from);
+  public Mono<PageResponse<ArticleDto.ArticleResponse>> getArticleList(
+      ArticleDto.ArticleListRequest request) {
+    Long authorId = request.getAuthorId();
+    Flux<Article> articles = authorId == null
+        ? articleRepository.findAllActive(request.getSize(), request.offset())
+        : articleRepository.findAllActiveByAuthorId(authorId, request.getSize(), request.offset());
+    Mono<Long> total = authorId == null
+        ? articleRepository.countActive()
+        : articleRepository.countActiveByAuthorId(authorId);
+
+    return Mono.zip(articles.map(ArticleDto.ArticleResponse::from).collectList(), total)
+        .map(tuple -> PageResponse.of(
+            tuple.getT1(), tuple.getT2(), request.getPage(), request.getSize()));
   }
 
   /**

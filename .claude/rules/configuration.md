@@ -190,8 +190,10 @@ resilience4j:
 - `JwtAuthenticationWebFilter`를 `SecurityWebFiltersOrder.AUTHENTICATION` 위치에 등록
 - `BCryptPasswordEncoder` 빈
 - 경로별 인가:
-  - 허용: `/auth/**` (POST), `/articles/**` (GET), `/swagger-ui/**`, `/api-docs/**`, `/actuator/health`, `/notifications/**`, `/ws/**`, `/demo/**`
+  - 허용: `/auth/**` (POST), `/articles/**` (GET), `/notifications/sse` (GET), `/demo/**`, `/swagger-ui/**`, `/api-docs/**`, `/actuator/health`
+  - 인증 필요: 알림 발행 `POST /notifications`, WebSocket `/ws/**` (연결 요청의 `Authorization` 헤더로 인증)
   - 그 외: `anyExchange().authenticated()`
+- CORS: `cors.allowed-origins` 에 적힌 출처만 허용 (`CORS_ALLOWED_ORIGINS`. local 만 기본값, dev/stg/prd 는 필수)
 
 ## 정적 분석 도구
 

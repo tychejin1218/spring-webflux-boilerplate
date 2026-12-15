@@ -1,5 +1,6 @@
 package com.example.api.article.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
@@ -70,25 +71,52 @@ class ArticleServiceTest {
   }
 
   @Test
-  @DisplayName("getArticleList — authorId 없으면 전체 조회한다")
+  @DisplayName("getArticleList — authorId 없으면 전체에서 한 페이지를 조회한다")
   void getArticleList_finds_all_when_authorId_null() {
-    when(articleRepository.findAllActive())
+    when(articleRepository.findAllActive(2, 2L))
         .thenReturn(Flux.just(sampleArticle(), sampleArticle()));
+    when(articleRepository.countActive()).thenReturn(Mono.just(5L));
 
-    StepVerifier.create(articleService.getArticleList(ArticleDto.ArticleListRequest.of(null)))
-        .expectNextCount(2)
+    StepVerifier.create(articleService.getArticleList(ArticleDto.ArticleListRequest.of(null, 1, 2)))
+        .assertNext(page -> {
+          assertThat(page.getContent()).hasSize(2);
+          assertThat(page.getPage()).isEqualTo(1);
+          assertThat(page.getSize()).isEqualTo(2);
+          assertThat(page.getTotalElements()).isEqualTo(5L);
+          assertThat(page.getTotalPages()).isEqualTo(3);
+          assertThat(page.isLast()).isFalse();
+        })
         .verifyComplete();
   }
 
   @Test
-  @DisplayName("getArticleList — authorId 지정 시 작성자별 조회한다")
+  @DisplayName("getArticleList — authorId 지정 시 작성자별로 조회하고 건수도 작성자 기준이다")
   void getArticleList_finds_by_author_when_authorId_present() {
-    when(articleRepository.findAllActiveByAuthorId(1L))
+    when(articleRepository.findAllActiveByAuthorId(1L, 20, 0L))
         .thenReturn(Flux.just(sampleArticle()));
+    when(articleRepository.countActiveByAuthorId(1L)).thenReturn(Mono.just(1L));
 
-    StepVerifier.create(articleService.getArticleList(ArticleDto.ArticleListRequest.of(1L)))
-        .expectNextCount(1)
+    StepVerifier.create(
+            articleService.getArticleList(ArticleDto.ArticleListRequest.of(1L, null, null)))
+        .assertNext(page -> {
+          assertThat(page.getContent()).hasSize(1);
+          assertThat(page.getTotalElements()).isEqualTo(1L);
+          assertThat(page.isLast()).isTrue();
+        })
         .verifyComplete();
+
+    verify(articleRepository, never()).countActive();
+  }
+
+  @Test
+  @DisplayName("ArticleListRequest — 범위를 벗어난 page, size 는 허용 범위로 맞춘다")
+  void articleListRequest_clamps_page_and_size() {
+    ArticleDto.ArticleListRequest request = ArticleDto.ArticleListRequest.of(null, -1, 1000);
+
+    assertThat(request.getPage()).isZero();
+    assertThat(request.getSize()).isEqualTo(ArticleDto.ArticleListRequest.MAX_SIZE);
+    assertThat(ArticleDto.ArticleListRequest.of(null, null, 0).getSize())
+        .isEqualTo(ArticleDto.ArticleListRequest.DEFAULT_SIZE);
   }
 
   @Test
