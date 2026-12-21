@@ -84,7 +84,7 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 
     // SpringDoc OpenAPI (WebFlux)
-    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.2.1'
+    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:3.3.0'
 
     // Lombok
     compileOnly 'org.projectlombok:lombok'
